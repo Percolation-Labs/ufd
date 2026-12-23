@@ -1,7 +1,7 @@
 {
   "owner": "codex",
-  "journey": "UF supplies scoped capabilities, durable workflows and topics. UFD adds typed decisions, agent selection, approval and replay. Enterprise memory will use UF storage when available; the existing journal stores turn receipts only.",
-  "culture": "UF owns infrastructure; UFD owns decision policy and agent behavior. No second workflow scheduler, queue or enterprise storage subsystem. Explicit synthetic demos, fail-closed UF startup, wrapped libraries and injected effects.",
+  "journey": "UF supplies scoped capabilities, streaming, durable workflows, topics, and embedded UFS lifecycle. UFS supplies bitemporal storage, CAS batches, and pinned graph refs. UFD adds typed decisions, ontology-driven agent resolution, approval, AG-UI streaming, and replay.",
+  "culture": "UF owns infrastructure; UFS owns bitemporal storage; UFD owns decision policy and agent behavior. No second workflow scheduler, queue or enterprise storage subsystem. Explicit synthetic demos, fail-closed UF startup, wrapped libraries and injected effects. Surface engineering and aging discipline: maintaining many small, self-contained libraries with clear boundaries and narrow scope can feel heavier than a monolith, but letting stable libraries settle and eventually seal so they change slowly makes composition far more reliable for agents and humans alike.",
   "libraries": {
     "lib/core": {
       "name": "ufd_core",

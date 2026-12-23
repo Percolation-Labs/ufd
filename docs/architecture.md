@@ -16,6 +16,21 @@ A decision graph describes policy evaluation; a UF workflow describes durable
 execution. UFD’s in-process `Agent.workflow` remains the existing turn recipe,
 not a distributed workflow coordinator.
 
+## Culture: small, self-contained, sealable libraries
+
+Maintaining many small libraries with strict boundaries can feel heavier up front
+than growing a monolith. Under surface engineering—and specifically to handle
+software aging—that boundary discipline is deliberate:
+
+- Keep each library small, self-contained, and narrowly scoped with an explicit
+  public surface (`surfaces.json`, `.mli` interfaces, and private modules).
+- Compose across boundaries rather than leaking domain concepts downward (UF
+  stays domain-agnostic; UFS stays schema-agnostic; UFD composes over both as a
+  library or single-process UF app).
+- Aim to **seal** mature libraries once their contracts stabilize so they change
+  slowly. Stable, low-churn, well-bounded libraries give both humans and coding
+  agents reliable building blocks they can compose without hidden coupling.
+
 ## Current code
 
 - `lib/decision`: typed expressions, compilation, interpretation and offline replay.
