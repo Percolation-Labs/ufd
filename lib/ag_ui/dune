@@ -4,4 +4,4 @@
  (private_modules events conversation)
  (flags
   (:standard -w +70 -warn-error +70))
- (libraries chat ufd_core agent otel dream lwt))
+ (libraries chat decision ufd_core agent otel dream lwt))

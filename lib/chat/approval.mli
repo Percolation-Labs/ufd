@@ -2,6 +2,7 @@ open Ufd_core
 
 type gate = Allow | Approve | Deny
 
+val local_only : Decision.provider
 val required : Ports.t -> Json.t -> Json.t -> bool
 
 val gate :

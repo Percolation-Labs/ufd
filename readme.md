@@ -6,9 +6,12 @@ topics and tracing. UFD supplies typed decision policies, model judgments,
 agent tool selection, approvals, recorded outcomes and replay.
 
 The direction is enterprise memory: deciding what evidence to retain, how to
-reconcile it, what to retrieve and when to act or ask a person. UF’s storage tier
-is still to come. UFD does not yet provide an enterprise-memory database,
-retrieval index or tenant-isolation boundary.
+reconcile it, what to retrieve and when to act or ask a person. UFD now runs
+natively on **UFS (Recollect)** for bitemporal ontology & conversation storage
+(with PostgreSQL and KuzuDB as optional downstream projections), and can be
+linked directly inside a **single-process UF project** (`"libraries": ["ufd", "ufd.chat", "ufd.providers"]`)
+to serve ontology, decision evaluation, and AG-UI SSE streaming (`Accept: text/event-stream`)
+from one `uf serve` runtime — see [examples/uf_agent](examples/uf_agent/readme.md).
 
 ## Start with a decision
 

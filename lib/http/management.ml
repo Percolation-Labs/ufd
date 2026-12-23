@@ -30,15 +30,28 @@ let opt_valid_at req =
       | Some n -> Some n
       | None -> fail "invalid_valid_at")
 
-let ontology_routes t ctx guard id get =
+let ontology_routes ?evaluator t ctx guard id get =
   let save_skill path req =
     body req (fun j -> respond (Chat.save_skill t ctx path j))
+  in
+  let save_dm path req =
+    body req (fun j -> respond (Chat.save_decision_model t ctx path j))
+  in
+  let eval_dm req =
+    body req (fun j ->
+        respond (Chat.evaluate_decision_model ?evaluator t ctx (id req) j))
   in
   [
     Dream.get "/skills" (guard (page t ctx "skill" ""));
     Dream.post "/skills" (guard (save_skill None));
     Dream.put "/skills/:id" (guard (fun req -> save_skill (Some (id req)) req));
     Dream.get "/skills/:id" (guard (get "skill"));
+    Dream.get "/decision-models" (guard (page t ctx "decision_model" ""));
+    Dream.post "/decision-models" (guard (save_dm None));
+    Dream.put "/decision-models/:id"
+      (guard (fun req -> save_dm (Some (id req)) req));
+    Dream.get "/decision-models/:id" (guard (get "decision_model"));
+    Dream.post "/decision-models/:id/evaluate" eval_dm;
     Dream.post "/ontology/sync"
       (guard (fun _ ->
            let* l = Chat.sync_tools t ctx in
@@ -72,7 +85,7 @@ let routes ?evaluator t ctx admin authorized =
     match r with None -> Dream.respond ~status:`Accepted "" | Some x -> json x
   in
   Dream.router
-    (ontology_routes t ctx guard id get
+    (ontology_routes ?evaluator t ctx guard id get
     @ [
         Dream.get "/tools"
           (guard (fun _ ->
@@ -112,7 +125,8 @@ let handler ?send ?evaluator ~token ~admin ~approval t =
     let operator = Dream.header req "x-agent-admin" = Some admin in
     let stream req =
       body req
-        (Ag_ui.conversation ?send ?parent ~authorized t (Dream.param req "id"))
+        (Ag_ui.conversation ?send ?parent ?evaluator ~authorized t
+           (Dream.param req "id"))
     in
     if Dream.header req "authorization" <> Some ("Bearer " ^ token) then
       error "unauthorized" `Unauthorized

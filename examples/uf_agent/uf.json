@@ -1,0 +1,4 @@
+{
+  "recollect": "local",
+  "libraries": ["ufd", "ufd.chat", "ufd.providers"]
+}

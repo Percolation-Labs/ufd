@@ -156,6 +156,7 @@
       "requires": [
         "ufd_core",
         "agent",
+        "decision",
         "otel",
         "dream",
         "lwt",

@@ -8,6 +8,7 @@ val handle :
 val conversation :
   ?send:Otel.send ->
   ?parent:string ->
+  ?evaluator:Decision.provider ->
   authorized:bool ->
   Chat.Ports.t ->
   string ->

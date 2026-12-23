@@ -6,9 +6,9 @@ policy can also be entirely deterministic and require no model.
 
 | Owner | Responsibility |
 | --- | --- |
-| UF | Function schemas, protocols, access enforcement, durable request identity, job leases, workflow topology, topic delivery and execution traces |
-| UFD | Typed decision policies, evidence requirements, bounded model judgments, tool selection, approvals, recorded reasons, replay and simulation |
-| UF storage, planned | Storage primitives and their durability/access contracts |
+| UF | Function schemas, protocols (HTTP, SSE, MCP, gRPC), access enforcement, durable request identity, job leases, workflow topology, topic delivery, embedded UFS lifecycle and execution traces |
+| UFS (Recollect) | Immutable bitemporal storage, atomic CAS batches, pinned graph references (`/v1/graph`), replay (`/v1/replay`) and optional downstream projections (PostgreSQL `recollect.*` schema, KuzuDB) |
+| UFD | Typed decision policies, ontology-driven agent & skill resolution, bounded model judgments, tool selection, approvals, AG-UI event streaming, recorded reasons, replay and simulation |
 | Enterprise application | Tenant identity, source authority, domain policy, retention obligations and human review ownership |
 
 UFD must not add another job queue, workflow scheduler or pub/sub broker.
