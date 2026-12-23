@@ -1,0 +1,6 @@
+(library
+ (name otel)
+ (public_name ufd.telemetry)
+ (flags
+  (:standard -w +70 -warn-error +70))
+ (libraries ufd_core lwt lwt.unix unix))

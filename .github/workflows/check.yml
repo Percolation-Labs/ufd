@@ -1,0 +1,21 @@
+name: OCaml checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ocaml/setup-ocaml@v3
+        with:
+          ocaml-compiler: "5.4.1"
+      - name: Install development tools and dependencies
+        run: |
+          opam install -y dune.3.25.0 ocamlformat.0.30.0 cohttp.6.3.0
+          opam install -y . --deps-only --with-test
+      - name: Check formatting, interfaces, dependency boundaries and behavior
+        run: opam exec -- dune build @all @fmt @architecture @runtest
+      - name: Verify PostgreSQL and Jaeger
+        run: opam exec -- dune build @integration @stack --force

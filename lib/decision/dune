@@ -1,0 +1,7 @@
+(library
+ (name decision)
+ (public_name ufd.decision)
+ (private_modules ast compiler interpreter replay)
+ (flags
+  (:standard -w +70 -warn-error +70))
+ (libraries ufd_core otel lwt))

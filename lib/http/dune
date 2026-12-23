@@ -1,0 +1,18 @@
+(library
+ (name ufd_http)
+ (public_name ufd.http)
+ (private_modules management)
+ (flags
+  (:standard -w +70 -warn-error +70))
+ (libraries
+  chat
+  decision
+  journal_store
+  ufd_core
+  agent
+  ag_ui
+  mcp
+  otel
+  dream
+  lwt
+  yojson))

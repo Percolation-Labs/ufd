@@ -1,0 +1,21 @@
+{
+  "format": 1,
+  "name": "route_review",
+  "input": {"has_history":"bool","evidence":"text"},
+  "output": ["duplicate","unrecognized","other","human_review"],
+  "root": {
+    "id":"n1", "op":"if",
+    "test":{"id":"n2","op":"field","name":"has_history"},
+    "then":{
+      "id":"n3","op":"accept","min_probability":0.85,
+      "judgment":{
+        "id":"n4","op":"choose","evaluator":"jev",
+        "question":"Which issue does the evidence support?",
+        "context_field":"evidence",
+        "labels":["duplicate","unrecognized","other"]
+      },
+      "fallback":{"id":"n5","op":"literal","value":"human_review"}
+    },
+    "else":{"id":"n6","op":"literal","value":"human_review"}
+  }
+}

@@ -1,0 +1,7 @@
+(library
+ (name chat)
+ (public_name ufd.chat)
+ (private_modules catalog ontology turns engine approval transcript tools)
+ (flags
+  (:standard -w +70 -warn-error +70))
+ (libraries ufd_core decision journal_store otel lwt))

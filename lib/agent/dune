@@ -1,0 +1,7 @@
+(library
+ (name agent)
+ (public_name ufd.agent)
+ (private_modules journal session delegation)
+ (flags
+  (:standard -w +70 -warn-error +70))
+ (libraries ufd_core decision journal_store otel lwt))

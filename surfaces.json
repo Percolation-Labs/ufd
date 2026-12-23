@@ -1,0 +1,320 @@
+{
+  "owner": "codex",
+  "journey": "UF supplies scoped capabilities, durable workflows and topics. UFD adds typed decisions, agent selection, approval and replay. Enterprise memory will use UF storage when available; the existing journal stores turn receipts only.",
+  "culture": "UF owns infrastructure; UFD owns decision policy and agent behavior. No second workflow scheduler, queue or enterprise storage subsystem. Explicit synthetic demos, fail-closed UF startup, wrapped libraries and injected effects.",
+  "libraries": {
+    "lib/core": {
+      "name": "ufd_core",
+      "requires": [
+        "yojson",
+        "digestif",
+        "hex"
+      ],
+      "interfaces": [
+        "lib/core/json.mli",
+        "lib/core/id.mli"
+      ],
+      "private": [],
+      "contract": "Strict JSON, identifiers and retry-stable chat IDs. Reject conflicting aliases."
+    },
+    "lib/telemetry": {
+      "name": "otel",
+      "requires": [
+        "ufd_core",
+        "lwt",
+        "lwt.unix",
+        "unix"
+      ],
+      "interfaces": [
+        "lib/telemetry/otel.mli"
+      ],
+      "private": [],
+      "contract": "Request-local spans and numeric gauges. Export failures do not change replies."
+    },
+    "lib/telemetry/otlp": {
+      "name": "otlp",
+      "requires": [
+        "otel",
+        "ufd_core",
+        "lwt",
+        "cohttp",
+        "cohttp-lwt",
+        "cohttp-lwt-unix",
+        "uri"
+      ],
+      "interfaces": [
+        "lib/telemetry/otlp/otlp.mli"
+      ],
+      "private": [],
+      "contract": "OTLP HTTP I/O only at the exporter.",
+      "reexported_by_cohttp": [
+        "http"
+      ]
+    },
+    "lib/decision": {
+      "name": "decision",
+      "requires": [
+        "ufd_core",
+        "otel",
+        "lwt"
+      ],
+      "interfaces": [
+        "lib/decision/decision.mli",
+        "lib/decision/ast.mli",
+        "lib/decision/interpreter.mli",
+        "lib/decision/compiler.mli",
+        "lib/decision/replay.mli"
+      ],
+      "private": [
+        "ast",
+        "interpreter",
+        "compiler",
+        "replay"
+      ],
+      "contract": "Compile typed decision graphs with bounded scores and shared references. Validate all branches. Cache once per run, replay and simulate thresholds without external effects."
+    },
+    "lib/journal": {
+      "name": "journal_store",
+      "requires": [
+        "ufd_core",
+        "otel",
+        "lwt",
+        "lwt.unix",
+        "unix",
+        "hex",
+        "uri",
+        "digestif",
+        "ssl",
+        "lwt_ssl"
+      ],
+      "interfaces": [
+        "lib/journal/journal_store.mli",
+        "lib/journal/memory.mli",
+        "lib/journal/postgres.mli",
+        "lib/journal/recollect.mli",
+        "lib/journal/recollect_http.mli",
+        "lib/journal/retention.mli"
+      ],
+      "private": [
+        "memory",
+        "postgres",
+        "recollect",
+        "recollect_http"
+      ],
+      "contract": "Transactional turn journal: compare revisions, append atomically and replay completed turns. Memory/PostgreSQL adapters are existing implementations; oagent SQL schema is preserved. This is not UF storage or an enterprise-memory index."
+    },
+    "lib/agent": {
+      "name": "agent",
+      "requires": [
+        "ufd_core",
+        "decision",
+        "journal_store",
+        "otel",
+        "lwt"
+      ],
+      "interfaces": [
+        "lib/agent/agent.mli",
+        "lib/agent/journal.mli",
+        "lib/agent/session.mli",
+        "lib/agent/delegation.mli"
+      ],
+      "private": [
+        "journal",
+        "session",
+        "delegation"
+      ],
+      "contract": "Read-only lifecycle with injected tool, policy and writer. Snapshot completed turns. Commit before terminal events."
+    },
+    "lib/providers": {
+      "name": "providers",
+      "requires": [
+        "ufd_core",
+        "agent",
+        "decision",
+        "otel",
+        "lwt",
+        "lwt.unix",
+        "cohttp",
+        "cohttp-lwt",
+        "cohttp-lwt-unix",
+        "uri",
+        "chat"
+      ],
+      "interfaces": [
+        "lib/providers/openai.mli",
+        "lib/providers/evaluator.mli",
+        "lib/providers/tool_model.mli"
+      ],
+      "private": [],
+      "contract": "External classification and Responses streams. Jev System One choice supplies label probabilities to the typed AST interpreter. Replay the saved path locally against the same release. Reject incomplete streams.",
+      "reexported_by_cohttp": [
+        "http"
+      ]
+    },
+    "lib/ag_ui": {
+      "name": "ag_ui",
+      "requires": [
+        "ufd_core",
+        "agent",
+        "otel",
+        "dream",
+        "lwt",
+        "chat"
+      ],
+      "interfaces": [
+        "lib/ag_ui/ag_ui.mli",
+        "lib/ag_ui/events.mli",
+        "lib/ag_ui/conversation.mli"
+      ],
+      "private": [
+        "events",
+        "conversation"
+      ],
+      "contract": "Authenticated input to ordered public SSE. Disconnect detaches."
+    },
+    "lib/mcp": {
+      "name": "mcp",
+      "requires": [
+        "ufd_core",
+        "agent",
+        "otel",
+        "lwt",
+        "chat"
+      ],
+      "interfaces": [
+        "lib/mcp/mcp.mli",
+        "lib/mcp/agents.mli"
+      ],
+      "private": [
+        "agents"
+      ],
+      "contract": "Transport-independent JSON-RPC dispatch and public tool schemas."
+    },
+    "lib/http": {
+      "name": "ufd_http",
+      "requires": [
+        "ufd_core",
+        "agent",
+        "ag_ui",
+        "mcp",
+        "otel",
+        "dream",
+        "lwt",
+        "yojson",
+        "chat",
+        "decision",
+        "journal_store"
+      ],
+      "interfaces": [
+        "lib/http/ufd_http.mli",
+        "lib/http/management.mli"
+      ],
+      "private": [
+        "management"
+      ],
+      "contract": "Dream auth, routing and safe error mapping."
+    },
+    "lib": {
+      "name": "ufd",
+      "requires": [
+        "ufd_core",
+        "agent",
+        "decision",
+        "journal_store",
+        "otel"
+      ],
+      "interfaces": [
+        "lib/ufd.mli"
+      ],
+      "private": [],
+      "contract": "Public Ufd aliases for typed decisions, agent turns and their journal. Infrastructure adapters remain separate packages.",
+      "reexports": [
+        "ufd_core",
+        "agent",
+        "decision",
+        "journal_store",
+        "otel"
+      ]
+    },
+    "examples/finance": {
+      "name": "finance",
+      "requires": [
+        "ufd_core",
+        "agent",
+        "decision",
+        "journal_store",
+        "lwt"
+      ],
+      "interfaces": [
+        "examples/finance/finance.mli"
+      ],
+      "private": [
+        "finance_seed"
+      ],
+      "contract": "Only owner of the finance workflow, seed, fixture history and specialist policy. Embed the default seed in generated private Finance_seed with its interface at build time."
+    },
+    "lib/chat": {
+      "name": "chat",
+      "requires": [
+        "ufd_core",
+        "decision",
+        "journal_store",
+        "otel",
+        "lwt"
+      ],
+      "interfaces": [
+        "lib/chat/chat.mli",
+        "lib/chat/ports.mli",
+        "lib/chat/catalog.mli",
+        "lib/chat/ontology.mli",
+        "lib/chat/turns.mli",
+        "lib/chat/engine.mli",
+        "lib/chat/approval.mli",
+        "lib/chat/transcript.mli",
+        "lib/chat/tools.mli"
+      ],
+      "private": [
+        "catalog",
+        "ontology",
+        "turns",
+        "engine",
+        "approval",
+        "transcript",
+        "tools"
+      ],
+      "contract": "Agent registry and serial function calling. Models return typed requests or final text. Atomically reserve chats and approval decisions. Replay committed events without dispatch."
+    },
+    "lib/uf": {
+      "name": "uf_client",
+      "requires": [
+        "chat",
+        "ufd_core",
+        "otel",
+        "lwt",
+        "lwt.unix",
+        "cohttp",
+        "cohttp-lwt",
+        "cohttp-lwt-unix",
+        "uri",
+        "unix"
+      ],
+      "interfaces": [
+        "lib/uf/uf_client.mli"
+      ],
+      "private": [],
+      "contract": "Discover UF via MCP. Prefer UF_TOKEN. Only use project CLI credentials for loopback UF. Bound, validate and recheck scoped tools before dispatch.",
+      "reexported_by_cohttp": [
+        "http"
+      ]
+    }
+  },
+  "checks": [
+    "dune build @all @fmt @runtest @architecture",
+    "dune build @integration @stack --force",
+    "opt-in @stack-live",
+    "scripted tool selection, approval, replay and chat APIs",
+    "real UF and live model with PostgreSQL restart",
+    "Named DAG compilation, shared Jev leaves, scale and branch failures, offline threshold simulation.",
+    "Explicit finance demo, required UF discovery, protected tools, generated credentials and fail-closed startup"
+  ]
+}

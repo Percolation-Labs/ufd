@@ -1,0 +1,6 @@
+(library
+ (name otlp)
+ (public_name ufd.otlp)
+ (flags
+  (:standard -w +70 -warn-error +70))
+ (libraries otel ufd_core lwt cohttp cohttp-lwt cohttp-lwt-unix uri))

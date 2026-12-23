@@ -1,0 +1,153 @@
+(test
+ (name check)
+ (modules check)
+ (libraries
+  ufd_core
+  agent
+  decision
+  journal_store
+  otel
+  providers
+  finance
+  ufd_http
+  dream
+  lwt
+  lwt.unix)
+ (deps ../examples/finance.json))
+
+(rule
+ (alias integration)
+ (deps service.py ../db/001.sql ../db/002.sql ../examples/finance.json)
+ (action
+  (chdir
+   ..
+   (run python3 test/service.py %{exe:../bin/ufd.exe}))))
+
+(rule
+ (alias live)
+ (deps live.py ../examples/finance.json)
+ (action
+  (chdir
+   ..
+   (run python3 test/live.py %{exe:../bin/ufd.exe}))))
+
+(rule
+ (alias stack)
+ (deps stack.py live.py ../db/001.sql ../db/002.sql ../examples/finance.json)
+ (action
+  (chdir
+   ..
+   (run python3 test/stack.py %{exe:../bin/ufd.exe}))))
+
+(rule
+ (alias stack-live)
+ (deps stack.py live.py ../db/001.sql ../db/002.sql ../examples/finance.json)
+ (action
+  (chdir
+   ..
+   (run python3 test/stack.py %{exe:../bin/ufd.exe} --openai))))
+
+(executable
+ (name limits)
+ (modules limits)
+ (libraries compiler-libs.common))
+
+(rule
+ (alias architecture)
+ (deps
+  architecture.py
+  ../surfaces.json
+  ../ufd.opam
+  ../dune-project
+  (source_tree ../lib)
+  (source_tree ../examples)
+  (source_tree ../bin)
+  (glob_files *.ml))
+ (action
+  (chdir
+   ..
+   (run python3 test/architecture.py %{exe:limits.exe}))))
+
+(test
+ (name workflow)
+ (modules workflow)
+ (libraries ufd lwt lwt.unix)
+ (forbidden_libraries dream cohttp-lwt-unix providers finance))
+
+(rule
+ (alias uf-live)
+ (deps uf.py live.py ../db/001.sql ../db/002.sql)
+ (action
+  (chdir
+   ..
+   (run python3 test/uf.py %{exe:../bin/ufd.exe}))))
+
+(test
+ (name dynamic)
+ (modules dynamic)
+ (libraries chat journal_store otel ufd_core lwt lwt.unix ufd_http dream mcp))
+
+(rule
+ (alias decision-live)
+ (deps stack.py live.py ../db/001.sql ../db/002.sql ../examples/finance.json)
+ (action
+  (chdir
+   ..
+   (run python3 test/stack.py %{exe:../bin/ufd.exe} --decision))))
+
+(test
+ (name policy)
+ (modules policy)
+ (libraries
+  decision
+  agent
+  journal_store
+  ufd_core
+  otel
+  lwt
+  lwt.unix
+  ufd_http
+  dream)
+ (deps ../examples/policy.json))
+
+(rule
+ (alias policy-live)
+ (deps live.py ../examples/policy.json)
+ (action
+  (chdir
+   ..
+   (run python3 test/live.py %{exe:../bin/ufd.exe} --policy))))
+
+(rule
+ (alias runtest)
+ (deps startup.py)
+ (action
+  (run python3 startup.py %{exe:../bin/ufd.exe})))
+
+(rule
+ (alias uf-discovery)
+ (deps uf.py live.py)
+ (action
+  (chdir
+   ..
+   (run python3 test/uf.py %{exe:../bin/ufd.exe} --discover))))
+
+(test
+ (name memory_policy)
+ (modules memory_policy)
+ (libraries ufd lwt lwt.unix)
+ (deps ../examples/memory/admission.json))
+
+(test
+ (name recollect_driver)
+ (modules recollect_driver)
+ (libraries
+  chat
+  decision
+  journal_store
+  otel
+  ufd_core
+  dream
+  lwt
+  lwt.unix
+  unix))

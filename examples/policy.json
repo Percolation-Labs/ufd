@@ -1,0 +1,42 @@
+{
+  "format": 2,
+  "name": "payment_review",
+  "input": {"has_history":"bool", "evidence":"text", "age_days":"int", "quality":"int"},
+  "output": ["duplicate","unrecognized","other","human_review"],
+  "definitions": {
+    "usable": {"type":"bool","root":{
+      "id":"gate","op":"and","terms":[
+        {"id":"present","op":"field","name":"has_history"},
+        {"id":"recent","op":"not","term":{
+          "id":"old","op":"greater","left":{"id":"age","op":"field","name":"age_days"},
+          "right":{"id":"cutoff","op":"int","value":30}
+        }},
+        {"id":"complete","op":"score_at_least","unit":"quality_points","minimum":70,
+          "score":{"id":"quality_score","op":"score","field":"quality",
+                   "scale":{"unit":"quality_points","min":0,"max":100}}}
+      ]
+    }},
+    "issue": {"type":"judgment","root":{
+      "id":"classify","op":"choose","evaluator":"jev",
+      "question":"Which issue does the evidence support?",
+      "context_field":"evidence","labels":["duplicate","unrecognized","other"]
+    }},
+    "review": {"type":"decision","root":{"id":"manual","op":"literal","value":"human_review"}},
+    "route": {"type":"decision","root":{
+      "id":"admit","op":"accept","min_probability":0.85,
+      "judgment":{"id":"selected","op":"ref","name":"issue"},
+      "fallback":{"id":"uncertain","op":"ref","name":"review"}
+    }}
+  },
+  "root":{
+    "id":"result","op":"if",
+    "test":{"id":"needs_review","op":"or","terms":[
+      {"id":"insufficient","op":"not","term":{"id":"eligible","op":"ref","name":"usable"}},
+      {"id":"other_risk","op":"at_least","min_probability":0.1,
+       "probability":{"id":"other_mass","op":"probability","label":"other",
+                      "judgment":{"id":"distribution","op":"ref","name":"issue"}}}
+    ]},
+    "then":{"id":"escalate","op":"ref","name":"review"},
+    "else":{"id":"automatic","op":"ref","name":"route"}
+  }
+}

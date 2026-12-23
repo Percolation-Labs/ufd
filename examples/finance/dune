@@ -1,0 +1,19 @@
+(library
+ (name finance)
+ (private_modules finance_seed)
+ (flags
+  (:standard -w +70 -warn-error +70))
+ (libraries ufd_core agent decision journal_store lwt))
+
+(rule
+ (targets finance_seed.ml finance_seed.mli)
+ (deps ../finance.json)
+ (action
+  (progn
+   (with-stdout-to
+    finance_seed.ml
+    (progn
+     (echo "let json = {seed|")
+     (cat ../finance.json)
+     (echo "|seed}")))
+   (write-file finance_seed.mli "val json : string\n"))))

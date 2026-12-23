@@ -1,0 +1,115 @@
+{
+  "format": 2,
+  "name": "memory_admission",
+  "input": {
+    "has_source": "bool",
+    "personal": "bool",
+    "age_days": "int",
+    "quality": "int"
+  },
+  "output": [
+    "retain_candidate",
+    "human_review",
+    "reject"
+  ],
+  "root": {
+    "id": "source_gate",
+    "op": "if",
+    "test": {
+      "id": "source",
+      "op": "field",
+      "name": "has_source"
+    },
+    "then": {
+      "id": "privacy_gate",
+      "op": "if",
+      "test": {
+        "id": "personal",
+        "op": "field",
+        "name": "personal"
+      },
+      "then": {
+        "id": "privacy_review",
+        "op": "literal",
+        "value": "human_review"
+      },
+      "else": {
+        "id": "quality_gate",
+        "op": "if",
+        "test": {
+          "id": "eligible",
+          "op": "and",
+          "terms": [
+            {
+              "id": "not_future",
+              "op": "not",
+              "term": {
+                "id": "future",
+                "op": "greater",
+                "left": {
+                  "id": "zero_age",
+                  "op": "int",
+                  "value": 0
+                },
+                "right": {
+                  "id": "observed_age",
+                  "op": "field",
+                  "name": "age_days"
+                }
+              }
+            },
+            {
+              "id": "fresh",
+              "op": "not",
+              "term": {
+                "id": "old",
+                "op": "greater",
+                "left": {
+                  "id": "age",
+                  "op": "field",
+                  "name": "age_days"
+                },
+                "right": {
+                  "id": "cutoff",
+                  "op": "int",
+                  "value": 30
+                }
+              }
+            },
+            {
+              "id": "quality",
+              "op": "score_at_least",
+              "unit": "quality_points",
+              "minimum": 80,
+              "score": {
+                "id": "score",
+                "op": "score",
+                "field": "quality",
+                "scale": {
+                  "unit": "quality_points",
+                  "min": 0,
+                  "max": 100
+                }
+              }
+            }
+          ]
+        },
+        "then": {
+          "id": "retain",
+          "op": "literal",
+          "value": "retain_candidate"
+        },
+        "else": {
+          "id": "quality_review",
+          "op": "literal",
+          "value": "human_review"
+        }
+      }
+    },
+    "else": {
+      "id": "reject",
+      "op": "literal",
+      "value": "reject"
+    }
+  }
+}

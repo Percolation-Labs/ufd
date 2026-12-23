@@ -1,0 +1,6 @@
+(library
+ (name ufd_core)
+ (public_name ufd.core)
+ (flags
+  (:standard -w +70 -warn-error +70))
+ (libraries yojson digestif hex))

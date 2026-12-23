@@ -1,0 +1,18 @@
+(executable
+ (name ufd)
+ (public_name ufd)
+ (libraries
+  chat
+  uf_client
+  ufd_core
+  agent
+  decision
+  journal_store
+  otel
+  otlp
+  ufd_http
+  providers
+  finance
+  dream
+  lwt
+  lwt.unix))

@@ -1,0 +1,11 @@
+(library
+ (name ufd)
+ (public_name ufd)
+ (flags
+  (:standard -w +70 -warn-error +70))
+ (libraries
+  (re_export ufd_core)
+  (re_export agent)
+  (re_export decision)
+  (re_export journal_store)
+  (re_export otel)))

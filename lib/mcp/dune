@@ -1,0 +1,7 @@
+(library
+ (name mcp)
+ (public_name ufd.mcp)
+ (private_modules agents)
+ (flags
+  (:standard -w +70 -warn-error +70))
+ (libraries chat ufd_core agent otel lwt))

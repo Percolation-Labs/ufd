@@ -1,0 +1,7 @@
+(library
+ (name journal_store)
+ (public_name ufd.journal)
+ (private_modules memory postgres recollect recollect_http)
+ (flags
+  (:standard -w +70 -warn-error +70))
+ (libraries ufd_core otel lwt lwt.unix unix hex uri digestif ssl lwt_ssl))
