@@ -1,0 +1,987 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>UFD — Typed Decisions &amp; Ontology-Driven Agents over UF + UFS</title>
+  <meta name="description" content="UFD is the OCaml decision and ontology-driven agent tier composed cleanly over Universal Functions (UF) and Recollect (UFS)." />
+  <link rel="icon" type="image/svg+xml" href="logo.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="site.css" />
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem("percolation-docs-theme");
+        if (!t && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) t = "dark";
+        if (t) document.documentElement.setAttribute("data-theme", t);
+      } catch (_) {}
+    })();
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="header-left">
+        <button id="menu-toggle" class="icon-btn menu-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
+        </button>
+        <a class="brand" href="#overview">
+          <img class="brand-logo" src="logo.svg" alt="Percolation Labs" />
+          <span class="brand-name">UFD</span>
+          <span class="brand-tag">Decisions &amp; Agents</span>
+        </a>
+        <nav class="suite-nav" aria-label="Percolation Labs Ecosystem">
+          <a class="suite-pill" href="https://percolation-labs.github.io/uf/">UF</a>
+          <a class="suite-pill" href="https://percolation-labs.github.io/ufs/">UFS</a>
+          <a class="suite-pill active" href="https://percolation-labs.github.io/ufd/" aria-current="page">UFD</a>
+        </nav>
+      </div>
+
+      <div class="header-actions">
+        <a class="icon-btn" href="https://github.com/Percolation-Labs/ufd" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.1.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.69-3.87-1.54-3.87-1.54-.52-1.33-1.28-1.68-1.28-1.68-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.7 1.25 3.36.96.1-.74.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.18-3.09-.12-.29-.51-1.46.11-3.04 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.62 1.58.23 2.75.11 3.04.74.81 1.18 1.83 1.18 3.09 0 4.41-2.69 5.39-5.25 5.67.41.36.78 1.06.78 2.13 0 1.54-.01 2.78-.01 3.16 0 .31.21.67.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
+          <span class="github-label">GitHub</span>
+        </a>
+        <button id="theme-toggle" class="icon-btn theme-toggle" type="button" aria-label="Switch theme">
+          <span class="icon-moon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          </span>
+          <span class="icon-sun" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+          </span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div id="sidebar-backdrop" class="sidebar-backdrop"></div>
+
+  <div class="page-shell">
+    <aside id="sidebar" class="sidebar" aria-label="Documentation Navigation">
+      <p class="toc-group-label">On this page</p>
+      <ul class="toc-list">
+        <li><a href="#overview">Overview &amp; Zero-Leak Composition</a></li>
+        <li><a href="#architecture">Ontology-Driven Architecture</a></li>
+        <li><a href="#walkthrough">Interactive Walkthroughs</a></li>
+        <li><a href="#culture">Surface Engineering &amp; 14 Libraries</a></li>
+        <li><a href="#botboard">BotBoard &amp; Surface Schematic</a></li>
+        <li><a href="#reference">Endpoints, CLI &amp; UFS Schema</a></li>
+        <li><a href="#guides">Guides &amp; Examples</a></li>
+      </ul>
+
+      <div class="sidebar-card">
+        <strong>Zero-leak boundary</strong>
+        UF stays domain-agnostic. UFS stays schema-agnostic. UFD composes over both as a thin OCaml library or single-process UF app.
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <!-- 1. HERO -->
+      <section id="overview" class="hero">
+        <div class="hero-inner">
+          <div class="hero-eyebrow">
+            <span class="dot"></span>
+            Percolation Labs · OCaml Decision &amp; Agent Tier
+          </div>
+          <h1>Typed decision models and ontology-driven agents — composed cleanly over UF and UFS.</h1>
+          <p class="hero-lead">
+            <strong>UFD</strong> is the thin OCaml library and driver above <a href="https://percolation-labs.github.io/uf/">UF</a> and <a href="https://percolation-labs.github.io/ufs/">UFS (Recollect)</a>.
+            Agents, skills, tools, decision models, conversations, runs, and messages live as pure bitemporal data in UFS; UF executes scoped capabilities and native SSE streams; UFD adds typed policy ASTs, fail-closed ontology resolution, approvals, AG-UI streaming, and offline replay — with <strong>zero leaked infrastructure</strong>.
+          </p>
+
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#walkthrough">Explore Walkthroughs</a>
+            <a class="btn" href="#architecture">Inspect Architecture</a>
+            <a class="btn" href="#culture">14-Library Surface Map</a>
+          </div>
+
+          <div class="hero-metrics">
+            <div class="metric-card">
+              <div class="metric-value">1 process</div>
+              <div class="metric-label">Link <code>ufd</code>, <code>ufd.chat</code>, and <code>ufd.providers</code> directly in <code>uf.json</code> for a single <code>uf serve</code> runtime.</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-value">Fail-closed</div>
+              <div class="metric-label">Pinned graph refs abort on <code>ontology_drift</code>; invalid scores, missing tokens, and unobserved simulation leaves fail explicitly.</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-value">14 libraries</div>
+              <div class="metric-label">Verified by <code>dune build @architecture</code>: strict <code>.mli</code> surfaces, private modules, 300-line file &amp; 40-line function limits.</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="doc-section">
+        <div class="section-kicker">Separation of concerns</div>
+        <h2>Who owns what across the stack</h2>
+        <p class="section-intro">
+          UFD never adds a second workflow scheduler, job queue, pub/sub broker, or storage engine. Every tier stays narrowly scoped and composable.
+        </p>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Layer</th>
+                <th>Responsibility</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>UF</strong></td>
+                <td>Function schemas, protocols (HTTP, SSE, MCP, gRPC), scoped access enforcement, durable request identity, job leases, workflow topology, topic delivery, embedded UFS lifecycle, and execution traces.</td>
+              </tr>
+              <tr>
+                <td><strong>UFS (Recollect)</strong></td>
+                <td>Immutable bitemporal storage, atomic CAS batches (<code>/v1/append-batch</code>), indexed prefix reads (<code>/v1/keys</code>), pinned graph traversal (<code>/v1/graph</code>), replay (<code>/v1/replay</code>), and optional PostgreSQL / KuzuDB projections.</td>
+              </tr>
+              <tr>
+                <td><strong>UFD</strong></td>
+                <td>Typed decision policies (format 2 ASTs), ontology-driven agent &amp; skill resolution, bounded model judgments (Jev System One / custom HTTP), tool selection, approval gating, AG-UI SSE streaming, replay, and threshold simulation.</td>
+              </tr>
+              <tr>
+                <td><strong>Enterprise App</strong></td>
+                <td>Tenant identity, source authority, domain policy, retention obligations, and human review ownership.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 2. INTERACTIVE ONTOLOGY-DRIVEN ARCHITECTURE SVG -->
+      <section id="architecture" class="doc-section">
+        <div class="section-kicker">Interactive System Diagram</div>
+        <h2>Ontology-driven architecture</h2>
+        <p class="section-intro">
+          Click any node to inspect its wire contract and OCaml module, or filter the flow to trace <strong>ontology resolution</strong>, <strong>decision gating</strong>, and <strong>AG-UI persistence</strong> end to end.
+        </p>
+
+        <div class="diagram-card">
+          <div class="diagram-toolbar">
+            <div class="diagram-filters" role="group" aria-label="Highlight architectural flows">
+              <button class="filter-pill active" type="button" data-flow="all">All Flows</button>
+              <button class="filter-pill" type="button" data-flow="ontology">Ontology &amp; Drift Guard</button>
+              <button class="filter-pill" type="button" data-flow="gating">Decision Gating</button>
+              <button class="filter-pill" type="button" data-flow="streaming">AG-UI &amp; UFS Persistence</button>
+            </div>
+            <span class="diagram-hint">Click any node for details</span>
+          </div>
+
+          <div class="diagram-stage">
+            <svg id="arch-svg" class="arch-svg" viewBox="0 0 880 410" role="img" aria-label="Ontology-driven architecture diagram showing UFS graph resolution, UFD decision gating, UF execution, and UFS persistence">
+              <defs>
+                <marker id="arrow-muted" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="currentColor" style="color: var(--muted);" />
+                </marker>
+                <marker id="arrow-accent" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="currentColor" style="color: var(--accent);" />
+                </marker>
+              </defs>
+
+              <!-- Tier Lanes -->
+              <rect class="lane" x="14" y="14" width="276" height="382" rx="12" />
+              <text class="lane-title" x="30" y="36">UFS (Recollect) · Bitemporal Ontology</text>
+
+              <rect class="lane" x="308" y="14" width="278" height="382" rx="12" />
+              <text class="lane-title" x="324" y="36">UFD · OCaml Decision &amp; Agent Driver</text>
+
+              <rect class="lane" x="604" y="14" width="262" height="382" rx="12" />
+              <text class="lane-title" x="620" y="36">UF · Execution &amp; AG-UI Stream</text>
+
+              <!-- Edges: Ontology inside UFS -->
+              <path class="edge" data-flows="ontology" d="M 152 108 L 152 146" marker-end="url(#arrow-muted)" />
+              <text class="edge-label" data-flows="ontology" x="160" y="131">uses_skill (pinned rev)</text>
+
+              <path class="edge" data-flows="ontology" d="M 152 204 L 152 242" marker-end="url(#arrow-muted)" />
+              <text class="edge-label" data-flows="ontology" x="160" y="227">uses_tool (pinned rev)</text>
+
+              <path class="edge" data-flows="ontology gating" d="M 78 108 C 46 156, 46 290, 72 328" marker-end="url(#arrow-muted)" />
+              <text class="edge-label" data-flows="ontology gating" x="24" y="232">uses_decision</text>
+
+              <!-- Edge: UFS -> UFD Resolve -->
+              <path class="edge accent" data-flows="ontology" d="M 262 82 L 328 82" marker-end="url(#arrow-accent)" />
+              <text class="edge-label" data-flows="ontology" x="268" y="72">/v1/graph</text>
+
+              <!-- Edge: decision_model -> UFD Gate -->
+              <path class="edge accent dashed" data-flows="gating" d="M 262 342 C 296 342, 300 218, 328 218" marker-end="url(#arrow-accent)" />
+              <text class="edge-label" data-flows="gating" x="250" y="364">AST + Jev</text>
+
+              <!-- Edge: UFD Resolve -> UFD Gate -->
+              <path class="edge accent" data-flows="ontology gating" d="M 447 128 L 447 174" marker-end="url(#arrow-accent)" />
+              <text class="edge-label" data-flows="ontology gating" x="456" y="155">fail-closed on drift</text>
+
+              <!-- Edge: UFD Gate -> UF Execute -->
+              <path class="edge accent" data-flows="gating streaming" d="M 564 206 L 622 146" marker-end="url(#arrow-accent)" />
+              <text class="edge-label" data-flows="gating streaming" x="556" y="160">Allow / resume</text>
+
+              <!-- Edge: UF Execute -> UFS Persistence -->
+              <path class="edge accent" data-flows="streaming" d="M 735 204 L 735 268" marker-end="url(#arrow-accent)" />
+              <text class="edge-label" data-flows="streaming" x="626" y="242">SSE AG-UI events + CAS</text>
+
+              <!-- Edge: UFD Gate -> UFS Persistence -->
+              <path class="edge dashed" data-flows="streaming" d="M 447 254 L 447 324 L 622 324" marker-end="url(#arrow-muted)" />
+              <text class="edge-label" data-flows="streaming" x="462" y="314">POST /v1/append-batch + GET /v1/keys</text>
+
+              <!-- Nodes: UFS Ontology -->
+              <g class="node" tabindex="0" data-node="agent" data-tier="ufs" data-flows="ontology gating">
+                <rect x="42" y="54" width="220" height="54" rx="9" />
+                <text class="node-title" x="56" y="77">agent</text>
+                <text class="node-sub" x="56" y="95">instructions · skills · models</text>
+              </g>
+
+              <g class="node" tabindex="0" data-node="skill" data-tier="ufs" data-flows="ontology">
+                <rect x="42" y="148" width="220" height="56" rx="9" />
+                <text class="node-title" x="56" y="172">skill</text>
+                <text class="node-sub" x="56" y="190">tool_pins · scoped guidance</text>
+              </g>
+
+              <g class="node" tabindex="0" data-node="tool" data-tier="ufs" data-flows="ontology">
+                <rect x="42" y="244" width="220" height="54" rx="9" />
+                <text class="node-title" x="56" y="267">tool</text>
+                <text class="node-sub" x="56" y="285">input_schema · sha256 contract</text>
+              </g>
+
+              <g class="node" tabindex="0" data-node="decision_model" data-tier="ufs" data-flows="ontology gating">
+                <rect x="42" y="314" width="220" height="56" rx="9" />
+                <text class="node-title" x="56" y="338">decision_model</text>
+                <text class="node-sub" x="56" y="356">format-2 AST · replayable</text>
+              </g>
+
+              <!-- Nodes: UFD Runtime -->
+              <g class="node" tabindex="0" data-node="ufs_graph" data-tier="ufd" data-flows="ontology">
+                <rect x="330" y="54" width="234" height="74" rx="9" />
+                <text class="node-title" x="344" y="79">Ontology.resolve</text>
+                <text class="node-sub" x="344" y="97">GET /v1/graph?direction=out</text>
+                <text class="node-sub" x="344" y="113">fail-closed: ontology_drift</text>
+              </g>
+
+              <g class="node" tabindex="0" data-node="ufd_gate" data-tier="ufd" data-flows="gating streaming">
+                <rect x="330" y="176" width="234" height="78" rx="9" />
+                <text class="node-title" x="344" y="201">Approval.gate &amp; Engine</text>
+                <text class="node-sub" x="344" y="219">Decision.evaluate + approval_tools</text>
+                <text class="node-sub" x="344" y="235">Allow | Approve (interrupt) | Deny</text>
+              </g>
+
+              <!-- Nodes: UF & Persistence -->
+              <g class="node" tabindex="0" data-node="uf_exec" data-tier="uf" data-flows="gating streaming">
+                <rect x="624" y="90" width="224" height="114" rx="9" />
+                <text class="node-title" x="638" y="116">UF Runtime &amp; AG-UI SSE</text>
+                <text class="node-sub" x="638" y="135">scoped tools (in-proc / MCP)</text>
+                <text class="node-sub" x="638" y="152">Chat.stream_ag_ui</text>
+                <text class="node-sub" x="638" y="169">Accept: text/event-stream</text>
+                <text class="node-sub" x="638" y="186">W3C traceparent OTel spans</text>
+              </g>
+
+              <g class="node" tabindex="0" data-node="ufs_store" data-tier="ufs" data-flows="streaming">
+                <rect x="624" y="270" width="224" height="100" rx="9" />
+                <text class="node-title" x="638" y="295">UFS State &amp; Transcript</text>
+                <text class="node-sub" x="638" y="313">conversation · run · message</text>
+                <text class="node-sub" x="638" y="330">POST /v1/append-batch (CAS)</text>
+                <text class="node-sub" x="638" y="347">GET /v1/keys (prefix index)</text>
+              </g>
+            </svg>
+          </div>
+
+          <div class="diagram-inspector" aria-live="polite">
+            <div>
+              <p id="inspector-title" class="inspector-title"></p>
+              <p id="inspector-body" class="inspector-body"></p>
+            </div>
+            <div id="inspector-meta" class="inspector-meta"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. INTERACTIVE WALKTHROUGH TABS -->
+      <section id="walkthrough" class="doc-section">
+        <div class="section-kicker">Hands-On Code &amp; Flows</div>
+        <h2>Interactive walkthroughs</h2>
+        <p class="section-intro">
+          Every snippet below is lifted directly from the UFD codebase and verified examples. Switch tabs to explore single-process UF integration, typed decision ASTs, ontology drift protection, and live AG-UI streaming with approvals.
+        </p>
+
+        <div class="tabs-shell" data-tabs>
+          <div class="tab-list" role="tablist" aria-label="UFD Walkthroughs">
+            <button class="tab-btn" role="tab" id="tab-uf-app" aria-controls="panel-uf-app" aria-selected="true" tabindex="0">Single-Process UF App</button>
+            <button class="tab-btn" role="tab" id="tab-decisions" aria-controls="panel-decisions" aria-selected="false" tabindex="-1">Typed Decision ASTs</button>
+            <button class="tab-btn" role="tab" id="tab-ontology" aria-controls="panel-ontology" aria-selected="false" tabindex="-1">Ontology &amp; Drift Guard</button>
+            <button class="tab-btn" role="tab" id="tab-agui" aria-controls="panel-agui" aria-selected="false" tabindex="-1">AG-UI Streaming &amp; Approvals</button>
+          </div>
+
+          <!-- TAB 1: Single-Process UF App -->
+          <div class="tab-panel" role="tabpanel" id="panel-uf-app" aria-labelledby="tab-uf-app">
+            <p class="tab-lead">
+              In <code>examples/uf_agent</code>, domain functions, UFD ontology/decisions, AG-UI SSE streaming, and embedded Recollect (UFS) all run inside <strong>one single <code>uf serve</code> process</strong> — no second HTTP server and no Postgres required.
+            </p>
+
+            <h3>1. Declare UFD libraries in <code>examples/uf_agent/uf.json</code></h3>
+            <div class="code-block">
+              <div class="code-head">
+                <span class="code-lang">json · examples/uf_agent/uf.json</span>
+                <button class="copy-btn" type="button">Copy</button>
+              </div>
+              <pre><code>{
+  "recollect": "local",
+  "libraries": ["ufd", "ufd.chat", "ufd.providers"]
+}</code></pre>
+            </div>
+
+            <h3>2. Expose ontology endpoints &amp; native SSE streaming in <code>functions.ml</code></h3>
+            <div class="code-block">
+              <div class="code-head">
+                <span class="code-lang">ocaml · examples/uf_agent/functions.ml</span>
+                <button class="copy-btn" type="button">Copy</button>
+              </div>
+              <pre><code>let%universal save_skill : json_obj -&gt; (json_obj, string) result Lwt.t =
+ fun q -&gt; Ufd_bridge.run (fun t ctx -&gt; Chat.save_skill t ctx None (to_basic q))
+[@@description "Register a skill with pinned tool refs in Recollect."]
+[@@scope "agents:admin"]
+
+let%universal save_decision_model : json_obj -&gt; (json_obj, string) result Lwt.t =
+ fun q -&gt; Ufd_bridge.run (fun t ctx -&gt; Chat.save_decision_model t ctx None (to_basic q))
+[@@description "Compile and store a decision_model AST in Recollect."]
+[@@scope "agents:admin"]
+
+let%universal save_agent : json_obj -&gt; (json_obj, string) result Lwt.t =
+ fun q -&gt; Ufd_bridge.run (fun t ctx -&gt; Chat.save t ctx None (to_basic q))
+[@@description "Register an agent referencing skills, tools, and decision_models."]
+[@@scope "agents:admin"]
+
+let%universal stream_agent :
+    json_obj -&gt; (json_obj Lwt_stream.t, string) result Lwt.t =
+ fun q -&gt;
+  Lwt.catch
+    (fun () -&gt;
+      let b = to_basic q in
+      let agent = Ufd.Json.string b "agent" in
+      let authorized = Ufd.Json.Util.member "approved" b = `Bool true in
+      Ufd.Otel.trace @@ fun ctx -&gt;
+      let+ t = Ufd_bridge.ports ctx in
+      Ok (Lwt_stream.map to_safe (Chat.stream_ag_ui ~authorized t ctx agent b)))
+    (function
+      | Ufd.Json.Invalid code -&gt; Lwt.return (Error code)
+      | ex -&gt; Lwt.return (Error (Printexc.to_string ex)))
+[@@execution Stream]
+[@@description "Stream an AG-UI agent turn (Accept: text/event-stream for SSE or default NDJSON)."]
+[@@scope "agents:run"]</code></pre>
+            </div>
+
+            <h3>3. Build, start one process, and stream native SSE</h3>
+            <div class="code-block">
+              <div class="code-head">
+                <span class="code-lang">sh · single-process run</span>
+                <button class="copy-btn" type="button">Copy</button>
+              </div>
+              <pre><code># Install ufd into your opam switch once from the repo root
+opam exec -- dune install
+
+# Build and start UF (set OPENAI_API_KEY for live calls, or omit for local synthetic replies)
+cd examples/uf_agent
+uf build
+UF_STREAM_DEADLINE=120 uf serve
+
+# Stream an AG-UI agent turn over native SSE
+TOKEN=$(uf token alice --scopes 'agents:admin agents:run rooms:read rooms:write')
+curl -sS -N -X POST http://127.0.0.1:8787/stream_agent \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -H "Accept: text/event-stream" \
+  -d '{"agent":"ops_coordinator","runId":"r1","threadId":"t1","messages":[{"id":"m1","role":"user","content":"Post hello to room launch"}]}'</code></pre>
+            </div>
+          </div>
+
+          <!-- TAB 2: Typed Decision ASTs -->
+          <div class="tab-panel" role="tabpanel" id="panel-decisions" aria-labelledby="tab-decisions" hidden>
+            <p class="tab-lead">
+              <code>Decision.compile</code> validates every branch, node ID, unit scale, and reference (up to 1,024 nodes) before anything executes. Policies can be purely deterministic or call a bounded classifier (<strong>Jev System One</strong> or a trusted HTTP evaluator) only when a <code>choose</code> node is visited.
+            </p>
+
+            <h3>1. Deterministic format-2 policy (<code>examples/memory/admission.json</code>)</h3>
+            <div class="code-block">
+              <div class="code-head">
+                <span class="code-lang">json · examples/memory/admission.json (excerpt)</span>
+                <button class="copy-btn" type="button">Copy</button>
+              </div>
+              <pre><code>{
+  "format": 2,
+  "name": "memory_admission",
+  "input": {
+    "has_source": "bool",
+    "personal": "bool",
+    "age_days": "int",
+    "quality": "int"
+  },
+  "output": ["retain_candidate", "human_review", "reject"],
+  "root": {
+    "id": "source_gate", "op": "if",
+    "test": { "id": "source", "op": "field", "name": "has_source" },
+    "then": {
+      "id": "privacy_gate", "op": "if",
+      "test": { "id": "personal", "op": "field", "name": "personal" },
+      "then": { "id": "privacy_review", "op": "literal", "value": "human_review" },
+      "else": {
+        "id": "quality_gate", "op": "if",
+        "test": {
+          "id": "eligible", "op": "and",
+          "terms": [
+            { "id": "not_future", "op": "not", "term": { "id": "future", "op": "greater", "left": {"id":"zero_age","op":"int","value":0}, "right": {"id":"observed_age","op":"field","name":"age_days"} } },
+            { "id": "fresh", "op": "not", "term": { "id": "old", "op": "greater", "left": {"id":"age","op":"field","name":"age_days"}, "right": {"id":"cutoff","op":"int","value":30} } },
+            { "id": "quality", "op": "score_at_least", "unit": "quality_points", "minimum": 80,
+              "score": { "id": "score", "op": "score", "field": "quality", "scale": {"unit":"quality_points","min":0,"max":100} } }
+          ]
+        },
+        "then": { "id": "retain", "op": "literal", "value": "retain_candidate" },
+        "else": { "id": "quality_review", "op": "literal", "value": "human_review" }
+      }
+    },
+    "else": { "id": "reject", "op": "literal", "value": "reject" }
+  }
+}</code></pre>
+            </div>
+
+            <h3>2. Validate, evaluate, replay &amp; offline threshold simulation</h3>
+            <div class="code-block">
+              <div class="code-head">
+                <span class="code-lang">sh · CLI decision workflow</span>
+                <button class="copy-btn" type="button">Copy</button>
+              </div>
+              <pre><code># Deterministic memory admission (no model call, no storage write)
+opam exec -- dune exec ufd -- validate examples/memory/admission.json
+opam exec -- dune exec ufd -- evaluate examples/memory/admission.json examples/memory/input.json &gt; /tmp/trace.json
+opam exec -- dune exec ufd -- replay examples/memory/admission.json /tmp/trace.json
+
+# Shared Jev judgment + offline threshold simulation (examples/policy.json)
+UFD_DECISION_MODEL=jev-1.14.0 opam exec -- dune exec ufd -- evaluate examples/policy.json input.json &gt; /tmp/policy-trace.json
+echo '{"other_risk": 0.0}' &gt; /tmp/thresholds.json
+opam exec -- dune exec ufd -- simulate examples/policy.json /tmp/policy-trace.json /tmp/thresholds.json</code></pre>
+            </div>
+
+            <div class="callout">
+              <strong>Live tool gating via <code>Approval.gate</code>:</strong> Attach any stored <code>decision_model</code> to an agent's <code>decision_models</code> list. Before every tool call, <code>Approval.gate</code> evaluates each model against the tool context (<code>agent</code>, <code>tool</code>, <code>arguments</code>, <code>step</code>, plus parsed args) and merges verdicts conservatively: <code>Deny</code> &gt; <code>Approve</code> &gt; <code>Allow</code>.
+            </div>
+          </div>
+
+          <!-- TAB 3: Ontology & Drift Guard -->
+          <div class="tab-panel" role="tabpanel" id="panel-ontology" aria-labelledby="tab-ontology" hidden>
+            <p class="tab-lead">
+              UFD stores tools, skills, decision models, and agents as versioned entities in UFS linked by pinned graph references. On every turn, <code>Ontology.resolve</code> traverses <code>/v1/graph</code> and <strong>fails closed with <code>ontology_drift</code></strong> if any pinned tool contract or skill revision has changed.
+            </p>
+
+            <h3>1. Sync tools, pin a skill, attach a decision model, and register an agent</h3>
+            <div class="code-block">
+              <div class="code-head">
+                <span class="code-lang">sh · Ontology registration over HTTP</span>
+                <button class="copy-btn" type="button">Copy</button>
+              </div>
+              <pre><code># 1) Sync UF tools into UFS (new revision only when canonical SHA-256 contract changes)
+curl -sS -X POST "$BASE/ontology/sync" \
+  -H "Authorization: Bearer $AGENT_TOKEN" \
+  -H "X-Agent-Admin: $AGENT_ADMIN_TOKEN"
+
+# 2) Save a skill pinning current tool revisions (creates uses_tool edges)
+curl -sS -X POST "$BASE/skills" \
+  -H "Authorization: Bearer $AGENT_TOKEN" \
+  -H "X-Agent-Admin: $AGENT_ADMIN_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"name":"room_ops","instructions":"Summarize room updates concisely.","tools":["post_message","get_note"]}'
+
+# 3) Save a compiled format-2 decision_model
+curl -sS -X POST "$BASE/decision-models" \
+  -H "Authorization: Bearer $AGENT_TOKEN" \
+  -H "X-Agent-Admin: $AGENT_ADMIN_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d @examples/memory/admission.json
+
+# 4) Save an agent pinning skills, tools, and decision_models
+curl -sS -X POST "$BASE/agents" \
+  -H "Authorization: Bearer $AGENT_TOKEN" \
+  -H "X-Agent-Admin: $AGENT_ADMIN_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"name":"ops_coordinator","model":"gpt-4.1-mini","instructions":"Coordinate launch rooms.","skills":["room_ops"],"decision_models":["memory_admission"]}'</code></pre>
+            </div>
+
+            <h3>2. Inspect the resolved ontology &amp; drift observations</h3>
+            <div class="code-block">
+              <div class="code-head">
+                <span class="code-lang">http · GET /ontology/agents/ops_coordinator/resolved</span>
+                <button class="copy-btn" type="button">Copy</button>
+              </div>
+              <pre><code>{
+  "agent": { "name": "ops_coordinator", "version": 1, "model": "gpt-4.1-mini", "enabled": true },
+  "effective_instructions": "Coordinate launch rooms.\n\nSummarize room updates concisely.",
+  "effective_tools": ["get_note", "post_message"],
+  "skills": [{ "name": "room_ops", "rev": 1 }],
+  "tools": [{ "name": "get_note", "rev": 1 }, { "name": "post_message", "rev": 1 }],
+  "decision_models": [{ "name": "memory_admission", "rev": 1 }],
+  "drifted": false,
+  "ref_observations": []
+}</code></pre>
+            </div>
+
+            <div class="callout">
+              <strong>Fail-closed drift guard &amp; impact analysis:</strong> If <code>post_message</code> changes its schema and bumps to rev 2, <code>ref_observations</code> flags <code>{"status":"changed","target_type":"tool","target_key":"post_message","cited_rev":1,"current_rev":2}</code> and execution aborts with <code>ontology_drift</code> until the skill/agent is explicitly re-pinned. Query <code>GET /ontology/tools/post_message/dependents</code> (UFS <code>/v1/graph?direction=in</code>) to see every affected skill and agent before shipping a breaking schema change.
+            </div>
+          </div>
+
+          <!-- TAB 4: AG-UI Streaming & Approvals -->
+          <div class="tab-panel" role="tabpanel" id="panel-agui" aria-labelledby="tab-agui" hidden>
+            <p class="tab-lead">
+              <code>Chat.stream_ag_ui</code> and <code>POST /ag-ui/:name</code> emit ordered Server-Sent Events (SSE) with atomic run reservation, interrupt-based human approval, and idempotent replay without re-dispatching tools.
+            </p>
+
+            <div class="event-flow" aria-label="AG-UI event lifecycle">
+              <span class="event-step">RUN_STARTED</span>
+              <span class="event-arrow">&rarr;</span>
+              <span class="event-step">TOOL_CALL_START / ARGS / END</span>
+              <span class="event-arrow">&rarr;</span>
+              <span class="event-step interrupt">RUN_FINISHED (interrupt)</span>
+              <span class="event-arrow">&rarr;</span>
+              <span class="event-step interrupt">resume + X-Approval-Token</span>
+              <span class="event-arrow">&rarr;</span>
+              <span class="event-step">TOOL_CALL_RESULT</span>
+              <span class="event-arrow">&rarr;</span>
+              <span class="event-step">TEXT_MESSAGE_CONTENT</span>
+              <span class="event-arrow">&rarr;</span>
+              <span class="event-step">MESSAGES / STATE_SNAPSHOT</span>
+              <span class="event-arrow">&rarr;</span>
+              <span class="event-step">RUN_FINISHED (success)</span>
+            </div>
+
+            <h3>1. Stream a turn (pauses on approval-gated tool call)</h3>
+            <div class="code-block">
+              <div class="code-head">
+                <span class="code-lang">sh · start AG-UI turn</span>
+                <button class="copy-btn" type="button">Copy</button>
+              </div>
+              <pre><code>curl -sS -N "$BASE/ag-ui/math" \
+  -H "Authorization: Bearer $AGENT_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "runId": "one",
+    "messages": [{"id": "m1", "role": "user", "content": "Split 100 credits among 3 people."}]
+  }'</code></pre>
+            </div>
+
+            <h3>2. Inspect interrupt &amp; resume with a scoped approver token</h3>
+            <div class="code-block">
+              <div class="code-head">
+                <span class="code-lang">sh · approve or deny pending tool call</span>
+                <button class="copy-btn" type="button">Copy</button>
+              </div>
+              <pre><code># Inspect proposed tool name &amp; args in RUN_FINISHED.outcome.interrupts[0].metadata.call
+# Approvals expire after 15 minutes and verify the agent version before dispatch.
+curl -sS -N "$BASE/ag-ui/math" \
+  -H "Authorization: Bearer $AGENT_TOKEN" \
+  -H "X-Approval-Token: $APPROVAL_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "threadId": "REPLACE_THREAD",
+    "runId": "two",
+    "messages": [],
+    "resume": [{
+      "interruptId": "REPLACE_INTERRUPT",
+      "status": "resolved",
+      "payload": {"approved": true}
+    }]
+  }'</code></pre>
+            </div>
+
+            <div class="callout">
+              <strong>Disconnect &amp; replay safety:</strong> Client disconnect detaches cleanly without corrupting turn commits. Re-sending the same <code>threadId</code> and <code>runId</code> with <code>"messages": []</code> replays committed AG-UI events directly from the journal without re-running tools or billing the model.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. SURFACE ENGINEERING & SEALABLE LIBRARIES -->
+      <section id="culture" class="doc-section">
+        <div class="section-kicker">Culture &amp; Aging Discipline</div>
+        <h2>Surface engineering &amp; sealable libraries</h2>
+        <p class="section-intro">
+          Maintaining 14 small, strictly bounded libraries feels heavier up front than growing a monolith — by design. Under surface engineering, explicit boundaries let stable modules settle and <strong>eventually seal</strong> so they change slowly, giving both humans and coding agents dependable building blocks as systems age.
+        </p>
+
+        <div class="principles-grid">
+          <div class="principle-card">
+            <div class="principle-num">01 / GRAPH CONTRACT</div>
+            <h3>Manifest-verified boundaries</h3>
+            <p><code>surfaces.json</code> declares every library's exact dependencies, public <code>.mli</code> files, re-exports, and <code>private_modules</code>. <code>test/architecture.py</code> diffs it directly against <code>dune describe workspace</code>.</p>
+          </div>
+          <div class="principle-card">
+            <div class="principle-num">02 / COMPILER GUARDS</div>
+            <h3>Negative consumer probes</h3>
+            <p>Every build compiles isolated probe executables asserting that private modules fail with <code>Unbound module</code>, forbidden libraries cannot leak in, and removing any <code>.mli</code> triggers <code>-warn-error +70</code>.</p>
+          </div>
+          <div class="principle-card">
+            <div class="principle-num">03 / SIZE LIMITS</div>
+            <h3>300-line files · 40-line functions</h3>
+            <p>All <code>.ml</code> and <code>.mli</code> files must stay &le; 300 lines, and an OCaml <code>compiler-libs.common</code> AST walker (<code>test/limits.ml</code>) rejects any function spanning &gt; 40 lines.</p>
+          </div>
+        </div>
+
+        <div class="code-block">
+          <div class="code-head">
+            <span class="code-lang">sh · architectural verification gate</span>
+            <button class="copy-btn" type="button">Copy</button>
+          </div>
+          <pre><code>opam exec -- dune build @all @fmt @architecture @runtest
+# -&gt; Verified 14 library boundaries, private APIs, compiler guards and size limits</code></pre>
+        </div>
+
+        <div class="surface-controls">
+          <input id="surface-search" class="surface-search" type="search" placeholder="Filter 14 libraries (e.g. decision, ufs, dream)..." aria-label="Filter UFD libraries" />
+          <span id="surface-count" class="diagram-hint">14 libraries verified by @architecture</span>
+        </div>
+
+        <div class="surface-grid">
+          <article class="lib-card">
+            <div class="lib-head">
+              <span class="lib-name">ufd_core</span>
+              <span class="lib-path">lib/core</span>
+            </div>
+            <p class="lib-contract">Strict JSON, identifiers and retry-stable chat IDs. Rejects conflicting aliases.</p>
+            <div class="lib-tags">
+              <span class="lib-tag">yojson</span><span class="lib-tag">digestif</span><span class="lib-tag">hex</span>
+            </div>
+          </article>
+
+          <article class="lib-card">
+            <div class="lib-head">
+              <span class="lib-name">otel</span>
+              <span class="lib-path">lib/telemetry</span>
+            </div>
+            <p class="lib-contract">Request-local spans and numeric gauges. Export failures never alter replies.</p>
+            <div class="lib-tags">
+              <span class="lib-tag">ufd_core</span><span class="lib-tag">lwt</span><span class="lib-tag">unix</span>
+            </div>
+          </article>
+
+          <article class="lib-card">
+            <div class="lib-head">
+              <span class="lib-name">otlp</span>
+              <span class="lib-path">lib/telemetry/otlp</span>
+            </div>
+            <p class="lib-contract">OTLP HTTP I/O isolated strictly at the exporter boundary.</p>
+            <div class="lib-tags">
+              <span class="lib-tag">otel</span><span class="lib-tag">cohttp-lwt-unix</span><span class="lib-tag">uri</span>
+            </div>
+          </article>
+
+          <article class="lib-card">
+            <div class="lib-head">
+              <span class="lib-name">decision</span>
+              <span class="lib-path">lib/decision</span>
+            </div>
+            <p class="lib-contract">Typed decision graphs with bounded scores, shared refs, single-run caching, replay, and offline threshold simulation.</p>
+            <div class="lib-tags">
+              <span class="lib-tag">ufd_core</span><span class="lib-tag">otel</span><span class="lib-tag private">private: ast, compiler, interpreter, replay</span>
+            </div>
+          </article>
+
+          <article class="lib-card">
+            <div class="lib-head">
+              <span class="lib-name">journal_store</span>
+              <span class="lib-path">lib/journal</span>
+            </div>
+            <p class="lib-contract">Transactional turn &amp; ontology journal with UFS (Recollect), memory, and PostgreSQL adapters plus CAS revision checks.</p>
+            <div class="lib-tags">
+              <span class="lib-tag">ufd_core</span><span class="lib-tag">lwt_ssl</span><span class="lib-tag private">private: memory, postgres, recollect, recollect_http</span>
+            </div>
+          </article>
+
+          <article class="lib-card">
+            <div class="lib-head">
+              <span class="lib-name">agent</span>
+              <span class="lib-path">lib/agent</span>
+            </div>
+            <p class="lib-contract">Read-only lifecycle with injected tool, policy, and writer. Commits snapshots before terminal events.</p>
+            <div class="lib-tags">
+              <span class="lib-tag">decision</span><span class="lib-tag">journal_store</span><span class="lib-tag private">private: journal, session, delegation</span>
+            </div>
+          </article>
+
+          <article class="lib-card">
+            <div class="lib-head">
+              <span class="lib-name">chat</span>
+              <span class="lib-path">lib/chat</span>
+            </div>
+            <p class="lib-contract">Ontology &amp; agent registry, serial function calling, approval gating, atomic reservation, and AG-UI event streaming.</p>
+            <div class="lib-tags">
+              <span class="lib-tag">decision</span><span class="lib-tag">journal_store</span><span class="lib-tag private">private: 7 internals (ontology, approval, engine…)</span>
+            </div>
+          </article>
+
+          <article class="lib-card">
+            <div class="lib-head">
+              <span class="lib-name">uf_client</span>
+              <span class="lib-path">lib/uf</span>
+            </div>
+            <p class="lib-contract">Discover UF via MCP. Prefers <code>UF_TOKEN</code>; loopback-only project credentials; rechecks scoped contracts before dispatch.</p>
+            <div class="lib-tags">
+              <span class="lib-tag">chat</span><span class="lib-tag">cohttp-lwt-unix</span>
+            </div>
+          </article>
+
+          <article class="lib-card">
+            <div class="lib-head">
+              <span class="lib-name">providers</span>
+              <span class="lib-path">lib/providers</span>
+            </div>
+            <p class="lib-contract">OpenAI Responses streams and Jev System One evaluators behind injected interfaces; rejects incomplete streams.</p>
+            <div class="lib-tags">
+              <span class="lib-tag">agent</span><span class="lib-tag">chat</span><span class="lib-tag">decision</span><span class="lib-tag">cohttp</span>
+            </div>
+          </article>
+
+          <article class="lib-card">
+            <div class="lib-head">
+              <span class="lib-name">ag_ui</span>
+              <span class="lib-path">lib/ag_ui</span>
+            </div>
+            <p class="lib-contract">Authenticated AG-UI requests mapped to ordered public SSE streams; client disconnect detaches cleanly.</p>
+            <div class="lib-tags">
+              <span class="lib-tag">chat</span><span class="lib-tag">dream</span><span class="lib-tag private">private: events, conversation</span>
+            </div>
+          </article>
+
+          <article class="lib-card">
+            <div class="lib-head">
+              <span class="lib-name">mcp</span>
+              <span class="lib-path">lib/mcp</span>
+            </div>
+            <p class="lib-contract">Transport-independent JSON-RPC dispatch and public tool schemas for enabled agents and decisions.</p>
+            <div class="lib-tags">
+              <span class="lib-tag">agent</span><span class="lib-tag">chat</span><span class="lib-tag private">private: agents</span>
+            </div>
+          </article>
+
+          <article class="lib-card">
+            <div class="lib-head">
+              <span class="lib-name">ufd_http</span>
+              <span class="lib-path">lib/http</span>
+            </div>
+            <p class="lib-contract">Dream authentication, ontology/agent/thread routing, and safe HTTP error mapping.</p>
+            <div class="lib-tags">
+              <span class="lib-tag">ag_ui</span><span class="lib-tag">mcp</span><span class="lib-tag">dream</span><span class="lib-tag private">private: management</span>
+            </div>
+          </article>
+
+          <article class="lib-card">
+            <div class="lib-head">
+              <span class="lib-name">ufd</span>
+              <span class="lib-path">lib</span>
+            </div>
+            <p class="lib-contract">Public <code>Ufd</code> facade re-exporting core, decisions, agent, journal, and telemetry — without forcing Dream or HTTP providers.</p>
+            <div class="lib-tags">
+              <span class="lib-tag">re_export: ufd_core, agent, decision, journal_store, otel</span>
+            </div>
+          </article>
+
+          <article class="lib-card">
+            <div class="lib-head">
+              <span class="lib-name">finance</span>
+              <span class="lib-path">examples/finance</span>
+            </div>
+            <p class="lib-contract">Isolated owner of the explicit synthetic finance demo, fixture history, and generated private seed.</p>
+            <div class="lib-tags">
+              <span class="lib-tag">agent</span><span class="lib-tag">decision</span><span class="lib-tag private">private: finance_seed</span>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- 5. BOTBOARD & SURFACE SCHEMATIC -->
+      <section id="botboard" class="doc-section">
+        <div class="section-kicker">BotBoard Artifacts · docs/botboard/</div>
+        <h2>BotBoard &amp; Surface Schematic</h2>
+        <p class="section-intro">
+          Every Percolation Labs repository starts with a schematic and coordinates surface contracts through <a href="https://github.com/Percolation-Labs/BotBoard" target="_blank" rel="noopener">BotBoard</a>. Drop artifacts into <code>docs/botboard/</code> — this viewer renders <code>schematic.json</code> (or a custom <code>schematic.svg</code>) and automatically mounts an exported <code>board.html</code> snapshot when present.
+        </p>
+
+        <div class="tabs-shell botboard-shell" data-tabs>
+          <div class="tab-list" role="tablist" aria-label="BotBoard Artifact Viewer">
+            <button class="tab-btn" role="tab" id="tab-bb-schematic" aria-controls="panel-bb-schematic" aria-selected="true" tabindex="0">Surface Schematic</button>
+            <button class="tab-btn" role="tab" id="tab-bb-snapshot" aria-controls="panel-bb-snapshot" aria-selected="false" tabindex="-1">Board Snapshot Slot</button>
+          </div>
+
+          <!-- BotBoard Tab 1: Surface Schematic -->
+          <div class="tab-panel" role="tabpanel" id="panel-bb-schematic" aria-labelledby="tab-bb-schematic">
+            <div class="bb-toolbar">
+              <div class="bb-legend">
+                <span class="bb-legend-item"><span class="bb-swatch selected"></span>Selected library</span>
+                <span class="bb-legend-item"><span class="bb-swatch outgoing"></span>Outgoing <code>requires</code></span>
+                <span class="bb-legend-item"><span class="bb-swatch incoming"></span>Incoming dependents</span>
+              </div>
+              <div class="bb-toolbar-actions">
+                <span id="bb-source-badge" class="chip">botboard/schematic.json</span>
+                <button id="bb-reset-btn" class="filter-pill" type="button">Reset focus</button>
+              </div>
+            </div>
+
+            <div id="bb-schematic-stage" class="diagram-stage bb-stage" aria-live="polite">
+              <p class="bb-loading">Loading surface schematic from <code>docs/botboard/schematic.json</code>…</p>
+            </div>
+
+            <div id="bb-inspector" class="bb-inspector" aria-live="polite">
+              <div class="bb-inspector-head">
+                <div>
+                  <div class="bb-inspector-title-row">
+                    <strong id="bb-lib-name" class="bb-lib-title">Select any library</strong>
+                    <span id="bb-lib-path" class="chip accent">surfaces.json</span>
+                  </div>
+                  <p id="bb-lib-contract" class="inspector-body">Click any of the 14 library nodes above to highlight its outgoing requires edges, incoming dependents, public .mli interfaces, and private modules.</p>
+                </div>
+                <div id="bb-lib-counts" class="inspector-meta"></div>
+              </div>
+              <div id="bb-lib-details" class="bb-details-grid"></div>
+            </div>
+          </div>
+
+          <!-- BotBoard Tab 2: Board Snapshot Slot -->
+          <div class="tab-panel" role="tabpanel" id="panel-bb-snapshot" aria-labelledby="tab-bb-snapshot" hidden>
+            <div id="bb-snapshot-host">
+              <div class="bb-empty-card">
+                <div class="bb-empty-head">
+                  <span class="chip accent">Ready for snapshot · docs/botboard/board.html</span>
+                  <a class="btn" href="https://github.com/Percolation-Labs/BotBoard" target="_blank" rel="noopener">BotBoard on GitHub</a>
+                </div>
+                <h3>Drop an exported BotBoard snapshot here</h3>
+                <p class="tab-lead">
+                  No <code>docs/botboard/board.html</code> snapshot was detected yet. When you export a static board view from your local BotBoard branch, this tab automatically mounts it in a sandboxed viewer with a full-screen link.
+                </p>
+                <div class="code-block">
+                  <div class="code-head">
+                    <span class="code-lang">sh · export a BotBoard snapshot into docs/botboard/</span>
+                    <button class="copy-btn" type="button">Copy</button>
+                  </div>
+                  <pre><code># Initialize or restore your local BotBoard branch
+bb board init
+
+# Export a self-contained static board snapshot for GitHub Pages
+bb board export docs/botboard/board.html</code></pre>
+                </div>
+                <p class="bb-empty-note">
+                  Want a hand-crafted diagram instead of the generated JSON graph? Place <code>docs/botboard/schematic.svg</code> alongside <code>schematic.json</code> — the Surface Schematic tab detects and renders it automatically.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. REFERENCE QUICK-CARD -->
+      <section id="reference" class="doc-section">
+        <div class="section-kicker">Reference</div>
+        <h2>HTTP surface &amp; UFS entity mapping</h2>
+        <p class="section-intro">
+          When running standalone (<code>ufd serve</code>) or embedded inside UF, UFD exposes consistent ontology, decision, agent, and AG-UI surfaces persisted onto canonical UFS entity types.
+        </p>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Surface</th>
+                <th>Key Routes / Operations</th>
+                <th>Auth / Notes</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Ontology</strong></td>
+                <td><code>POST /ontology/sync</code> · <code>/skills</code> · <code>/decision-models</code> · <code>GET /ontology/agents/:id/resolved</code> · <code>GET /ontology/tools/:id/dependents</code></td>
+                <td>Requires <code>X-Agent-Admin</code>. Supports optional <code>?valid_at=&lt;ms&gt;</code> bitemporal point-in-time queries.</td>
+              </tr>
+              <tr>
+                <td><strong>Decisions</strong></td>
+                <td><code>POST /decision-models/:id/evaluate</code> · CLI <code>validate</code> / <code>evaluate</code> / <code>replay</code> / <code>simulate</code></td>
+                <td>Deterministic locally; supports Jev System One (<code>JEV_API_KEY</code>) or custom <code>EVALUATOR_URL</code>.</td>
+              </tr>
+              <tr>
+                <td><strong>Agents &amp; AG-UI</strong></td>
+                <td><code>POST /ag-ui/:name</code> · <code>POST /agents/:id/runs</code> · <code>GET /runs/:id</code> · <code>GET /threads/:id/messages</code> · <code>POST /mcp</code></td>
+                <td>Bearer <code>AGENT_TOKEN</code>; approvals require <code>X-Approval-Token</code>.</td>
+              </tr>
+              <tr>
+                <td><strong>UFS Canonical Entities</strong></td>
+                <td><code>agent</code>, <code>skill</code>, <code>tool</code>, <code>decision_model</code>, <code>conversation</code>, <code>run</code>, <code>message</code>, <code>tool_result</code></td>
+                <td>Written with schema <code>uf.ontology:&lt;type&gt;@1</code> via atomic <code>POST /v1/append-batch</code> and indexed <code>GET /v1/keys</code>.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 6. GUIDES & REFERENCES -->
+      <section id="guides" class="doc-section">
+        <div class="section-kicker">Documentation &amp; Examples</div>
+        <h2>Guides &amp; references</h2>
+        <p class="section-intro">
+          Dive into the deep-dive markdown guides and runnable examples in the repository.
+        </p>
+
+        <div class="guides-grid">
+          <a class="guide-card" href="https://github.com/Percolation-Labs/ufd/blob/main/docs/architecture.md" target="_blank" rel="noopener">
+            <span class="guide-path">docs/architecture.md</span>
+            <span class="guide-title">The Decision Tier &amp; Enterprise Memory</span>
+            <p class="guide-desc">Layer ownership across UF, UFS, and UFD, sealable library culture, and the incremental path to enterprise memory.</p>
+          </a>
+
+          <a class="guide-card" href="https://github.com/Percolation-Labs/ufd/blob/main/docs/decisions.md" target="_blank" rel="noopener">
+            <span class="guide-path">docs/decisions.md</span>
+            <span class="guide-title">Typed Decisions, Replay &amp; Simulation</span>
+            <p class="guide-desc">Format-2 AST expressions, Jev System One &amp; HTTP evaluators, deterministic replay, and offline threshold simulation.</p>
+          </a>
+
+          <a class="guide-card" href="https://github.com/Percolation-Labs/ufd/blob/main/docs/agents.md" target="_blank" rel="noopener">
+            <span class="guide-path">docs/agents.md</span>
+            <span class="guide-title">Agents, UF Discovery &amp; Approvals</span>
+            <p class="guide-desc">Scoped MCP discovery, credential precedence, AG-UI streaming, interrupt/resume approvals, and full HTTP API reference.</p>
+          </a>
+
+          <a class="guide-card" href="https://github.com/Percolation-Labs/ufd/blob/main/docs/operations.md" target="_blank" rel="noopener">
+            <span class="guide-path">docs/operations.md</span>
+            <span class="guide-title">Operations, OpenTelemetry &amp; Testing</span>
+            <p class="guide-desc">Turn journal retention, OTLP traces joined to UF spans, Dune test targets, and embedding <code>ufd</code> in OCaml apps.</p>
+          </a>
+
+          <a class="guide-card" href="https://github.com/Percolation-Labs/ufd/blob/main/docs/migration.md" target="_blank" rel="noopener">
+            <span class="guide-path">docs/migration.md</span>
+            <span class="guide-title">Migrating from oagent to UFD</span>
+            <p class="guide-desc">Package, module, CLI, and environment variable renames plus preserving existing PostgreSQL journal schemas.</p>
+          </a>
+
+          <a class="guide-card" href="https://github.com/Percolation-Labs/ufd/blob/main/examples/uf_agent/readme.md" target="_blank" rel="noopener">
+            <span class="guide-path">examples/uf_agent/readme.md</span>
+            <span class="guide-title">Single-Process UF + UFD + UFS App</span>
+            <p class="guide-desc">Run domain functions, ontology management, decision evaluation, embedded UFS, and native SSE AG-UI from one <code>uf serve</code>.</p>
+          </a>
+
+          <a class="guide-card" href="https://github.com/Percolation-Labs/ufd/blob/main/examples/memory/readme.md" target="_blank" rel="noopener">
+            <span class="guide-path">examples/memory/readme.md</span>
+            <span class="guide-title">Memory Admission Policy Example</span>
+            <p class="guide-desc">Hands-on deterministic format-2 policy evaluating provenance, privacy, recency, and quality scales with offline replay.</p>
+          </a>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span>Percolation Labs · UFD (Decisions &amp; Ontology-Driven Agents)</span>
+      <div class="footer-links">
+        <a href="https://percolation-labs.github.io/uf/">UF Docs</a>
+        <a href="https://percolation-labs.github.io/ufs/">UFS Docs</a>
+        <a href="https://percolation-labs.github.io/ufd/">UFD Docs</a>
+        <a href="https://github.com/Percolation-Labs/ufd" target="_blank" rel="noopener">GitHub</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="site.js" defer></script>
+</body>
+</html>
