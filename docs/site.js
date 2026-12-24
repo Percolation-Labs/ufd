@@ -1,7 +1,7 @@
 (function () {
   "use strict";
 
-  var THEME_KEY = "percolation-docs-theme";
+  var THEME_KEY = "percolation-labs-theme";
 
   /* 1. Theme toggle with localStorage persistence */
   function applyTheme(theme) {
