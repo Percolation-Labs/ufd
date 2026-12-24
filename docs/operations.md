@@ -82,6 +82,7 @@ limits. The second requires Docker and `psql` 16+. It exercises HTTP, PostgreSQL
   **empty disposable database**. The test leaves its schema and fixture table there.
 - `@stack` and `@stack-live` can use an existing Jaeger instance. Set both
   `JAEGER_QUERY_URL` and `JAEGER_OTLP_URL` to the query base and full trace ingestion URL.
+- **Surface permutation matrices (SE-19 / TEST-10):** Wherever a CLI or HTTP surface has a finite parameter space (flags, routes, methods, query parameters, malformed bodies, auth surfaces, and documented flags/endpoints), add an up-front permutation gauge so invalid combinations and doc drift fail `@runtest` before reaching users.
 
 ### Check local UF discovery
 
