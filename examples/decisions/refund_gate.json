@@ -1,0 +1,179 @@
+{
+  "format": 2,
+  "name": "refund_gate",
+  "input": {
+    "amount_cents": "int",
+    "account_age_days": "int",
+    "trust_score": "int",
+    "has_receipt": "bool",
+    "is_vip": "bool"
+  },
+  "output": [
+    "allow",
+    "require_approval",
+    "deny"
+  ],
+  "definitions": {
+    "high_trust": {
+      "type": "bool",
+      "root": {
+        "id": "trust_ok",
+        "op": "score_at_least",
+        "unit": "trust_points",
+        "minimum": 70,
+        "score": {
+          "id": "trust_rating",
+          "op": "score",
+          "field": "trust_score",
+          "scale": {
+            "unit": "trust_points",
+            "min": 0,
+            "max": 100
+          }
+        }
+      }
+    },
+    "hard_block": {
+      "type": "bool",
+      "root": {
+        "id": "block_or",
+        "op": "or",
+        "terms": [
+          {
+            "id": "no_receipt",
+            "op": "not",
+            "term": {
+              "id": "receipt_present",
+              "op": "field",
+              "name": "has_receipt"
+            }
+          },
+          {
+            "id": "above_hard_cap",
+            "op": "greater",
+            "left": {
+              "id": "amount_hard",
+              "op": "field",
+              "name": "amount_cents"
+            },
+            "right": {
+              "id": "hard_cap_cents",
+              "op": "int",
+              "value": 500000
+            }
+          },
+          {
+            "id": "very_low_trust",
+            "op": "not",
+            "term": {
+              "id": "min_trust_floor",
+              "op": "score_at_least",
+              "unit": "trust_points",
+              "minimum": 25,
+              "score": {
+                "id": "trust_floor_rating",
+                "op": "score",
+                "field": "trust_score",
+                "scale": {
+                  "unit": "trust_points",
+                  "min": 0,
+                  "max": 100
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    "auto_eligible": {
+      "type": "bool",
+      "root": {
+        "id": "auto_and",
+        "op": "and",
+        "terms": [
+          {
+            "id": "ref_trust",
+            "op": "ref",
+            "name": "high_trust"
+          },
+          {
+            "id": "within_auto_limit",
+            "op": "not",
+            "term": {
+              "id": "exceeds_auto_limit",
+              "op": "greater",
+              "left": {
+                "id": "amount_auto",
+                "op": "field",
+                "name": "amount_cents"
+              },
+              "right": {
+                "id": "auto_limit_cents",
+                "op": "int",
+                "value": 10000
+              }
+            }
+          },
+          {
+            "id": "established_or_vip",
+            "op": "or",
+            "terms": [
+              {
+                "id": "vip_flag",
+                "op": "field",
+                "name": "is_vip"
+              },
+              {
+                "id": "mature_account",
+                "op": "greater",
+                "left": {
+                  "id": "age_days",
+                  "op": "field",
+                  "name": "account_age_days"
+                },
+                "right": {
+                  "id": "min_age_days",
+                  "op": "int",
+                  "value": 30
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "root": {
+    "id": "deny_gate",
+    "op": "if",
+    "test": {
+      "id": "check_block",
+      "op": "ref",
+      "name": "hard_block"
+    },
+    "then": {
+      "id": "out_deny",
+      "op": "literal",
+      "value": "deny"
+    },
+    "else": {
+      "id": "auto_gate",
+      "op": "if",
+      "test": {
+        "id": "check_auto",
+        "op": "ref",
+        "name": "auto_eligible"
+      },
+      "then": {
+        "id": "out_allow",
+        "op": "literal",
+        "value": "allow"
+      },
+      "else": {
+        "id": "out_approve",
+        "op": "literal",
+        "value": "require_approval"
+      }
+    }
+  }
+}

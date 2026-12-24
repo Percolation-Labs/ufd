@@ -13,11 +13,13 @@
 ## Documentation Pages
 
 - [Introduction](https://percolation-labs.github.io/ufd/): Data-centric ontology mental model, typed decisions, approvals, and AG-UI streaming.
-- [Quickstart (5 min)](https://percolation-labs.github.io/ufd/quickstart.html): Build UFD, run deterministic `examples/memory/admission.json` with zero API keys, and run `dune exec ufd -- demo`.
+- [Quickstart (5 min)](https://percolation-labs.github.io/ufd/quickstart.html): Install UF + UFD libraries, connect a typed UF tool (`examples/uf_agent`), register your first agent via `POST /save_agent`, and stream an AG-UI turn.
 - [Typed Decision Policies](https://percolation-labs.github.io/ufd/decisions.html): Format-2 decision ASTs, guards before `choose`, Jev System One / custom HTTP / fixture evaluators, and offline `replay` & `simulate`.
 - [Agents, Tools & Approvals](https://percolation-labs.github.io/ufd/agents.html): Storing `agent`, `skill`, `tool`, and `decision_model` entities in UFS, `ontology_drift` protection, `Approval.gate` (`Allow`/`Approve`/`Deny`), and CAS conversation threads.
 - [Running Inside UF](https://percolation-labs.github.io/ufd/uf-integration.html): Single-process UF + UFD + embedded UFS setup (`examples/uf_agent`), `POST /save_agent`, and native SSE `POST /stream_agent`.
 - [AG-UI Streaming & HTTP API](https://percolation-labs.github.io/ufd/streaming.html): Standalone `ufd serve` against remote UF MCP, AG-UI event stream types, and `/decision-models` + `/decisions/:name/*` routes.
+- [Decision Model Cookbook](https://percolation-labs.github.io/ufd/decision-cookbook.html): Four runnable format-2 decision policies (`examples/decisions/`): `refund_gate.json`, `deploy_release.json`, `support_triage.json` (shared `choose` judgment + `simulate` sweeps), and `data_export_gate.json`.
+- [Building Agentic Systems](https://percolation-labs.github.io/ufd/agent-recipes.html): End-to-end UF + UFD + UFS apps: decision-gated refund agent (`examples/refund_ops/`), multi-skill & multi-agent incident commander (`examples/incident_commander/`), AG-UI interrupt resumes, and ontology drift rollouts.
 - [CLI, Libraries & Env Reference](https://percolation-labs.github.io/ufd/reference.html): `ufd` CLI commands, reusable OCaml Dune libraries (`ufd`, `ufd.decision`, `ufd.chat`, `ufd.providers`, `ufd.uf`, `ufd.journal`), and environment variables.
 - [BotBoard & Surface Schematic (Admin)](https://percolation-labs.github.io/ufd/admin.html): Interactive 14-library 5-layer DAG verified by `@architecture`, plus BotBoard workflow.
 

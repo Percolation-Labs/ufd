@@ -1,0 +1,185 @@
+{
+  "format": 2,
+  "name": "support_triage",
+  "input": {
+    "is_enterprise": "bool",
+    "has_repro": "bool",
+    "severity_score": "int",
+    "ticket_body": "text"
+  },
+  "output": [
+    "billing",
+    "security",
+    "outage",
+    "general",
+    "human_review"
+  ],
+  "definitions": {
+    "critical_severity": {
+      "type": "bool",
+      "root": {
+        "id": "sev_high",
+        "op": "score_at_least",
+        "unit": "severity",
+        "minimum": 90,
+        "score": {
+          "id": "sev_rating",
+          "op": "score",
+          "field": "severity_score",
+          "scale": {
+            "unit": "severity",
+            "min": 0,
+            "max": 100
+          }
+        }
+      }
+    },
+    "category": {
+      "type": "judgment",
+      "root": {
+        "id": "classify_ticket",
+        "op": "choose",
+        "evaluator": "jev",
+        "question": "Which queue best matches this customer support ticket?",
+        "context_field": "ticket_body",
+        "labels": [
+          "billing",
+          "security",
+          "outage",
+          "general"
+        ]
+      }
+    },
+    "security_risk": {
+      "type": "bool",
+      "root": {
+        "id": "security_floor",
+        "op": "at_least",
+        "min_probability": 0.15,
+        "probability": {
+          "id": "security_mass",
+          "op": "probability",
+          "label": "security",
+          "judgment": {
+            "id": "cat_for_sec",
+            "op": "ref",
+            "name": "category"
+          }
+        }
+      }
+    },
+    "enterprise_outage_risk": {
+      "type": "bool",
+      "root": {
+        "id": "ent_outage_and",
+        "op": "and",
+        "terms": [
+          {
+            "id": "ent_flag",
+            "op": "field",
+            "name": "is_enterprise"
+          },
+          {
+            "id": "outage_floor",
+            "op": "at_least",
+            "min_probability": 0.25,
+            "probability": {
+              "id": "outage_mass",
+              "op": "probability",
+              "label": "outage",
+              "judgment": {
+                "id": "cat_for_outage",
+                "op": "ref",
+                "name": "category"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "manual_queue": {
+      "type": "decision",
+      "root": {
+        "id": "manual_literal",
+        "op": "literal",
+        "value": "human_review"
+      }
+    },
+    "confident_route": {
+      "type": "decision",
+      "root": {
+        "id": "accept_queue",
+        "op": "accept",
+        "min_probability": 0.85,
+        "judgment": {
+          "id": "cat_for_accept",
+          "op": "ref",
+          "name": "category"
+        },
+        "fallback": {
+          "id": "low_conf_fallback",
+          "op": "ref",
+          "name": "manual_queue"
+        }
+      }
+    }
+  },
+  "root": {
+    "id": "sev_gate",
+    "op": "if",
+    "test": {
+      "id": "is_critical",
+      "op": "and",
+      "terms": [
+        {
+          "id": "ref_sev",
+          "op": "ref",
+          "name": "critical_severity"
+        },
+        {
+          "id": "repro_confirmed",
+          "op": "field",
+          "name": "has_repro"
+        }
+      ]
+    },
+    "then": {
+      "id": "immediate_outage",
+      "op": "literal",
+      "value": "outage"
+    },
+    "else": {
+      "id": "sec_gate",
+      "op": "if",
+      "test": {
+        "id": "check_sec",
+        "op": "ref",
+        "name": "security_risk"
+      },
+      "then": {
+        "id": "route_security",
+        "op": "literal",
+        "value": "security"
+      },
+      "else": {
+        "id": "outage_gate",
+        "op": "if",
+        "test": {
+          "id": "check_ent_outage",
+          "op": "ref",
+          "name": "enterprise_outage_risk"
+        },
+        "then": {
+          "id": "route_outage",
+          "op": "literal",
+          "value": "outage"
+        },
+        "else": {
+          "id": "route_confident",
+          "op": "ref",
+          "name": "confident_route"
+        }
+      }
+    }
+  }
+}

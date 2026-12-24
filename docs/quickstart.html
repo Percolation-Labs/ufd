@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Quickstart (5 min) &mdash; UFD Docs</title>
-  <meta name="description" content="Build UFD, validate and evaluate a deterministic decision policy with no API keys, and run the offline finance demo.">
+  <meta name="description" content="Run UFD inside a UF project: define a typed UF tool, register your first UFD agent connected to that tool, and stream an AG-UI turn in one process.">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -27,24 +27,11 @@
   <header class="site-header">
     <div class="header-inner">
       <div class="header-left">
-        <button
-          id="mobile-menu-btn"
-          class="icon-btn mobile-menu-btn"
-          type="button"
-          aria-label="Toggle navigation menu"
-          aria-controls="sidebar-toc"
-          aria-expanded="false"
-        >
-          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
-            <path d="M3 5.5h14M3 10h14M3 14.5h14" stroke-linecap="round"/>
-          </svg>
+        <button id="mobile-menu-btn" class="icon-btn mobile-menu-btn" type="button" aria-label="Toggle navigation menu" aria-controls="sidebar-toc" aria-expanded="false">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 5.5h14M3 10h14M3 14.5h14" stroke-linecap="round"/></svg>
         </button>
-
         <a class="brand" href="index.html">
-          <span class="brand-name">
-            <span class="brand-text-full">Percolation Labs</span>
-            <span class="brand-tag">UFD</span>
-          </span>
+          <span class="brand-name"><span class="brand-text-full">Percolation Labs</span><span class="brand-tag">UFD</span></span>
         </a>
       </div>
 
@@ -55,34 +42,13 @@
       </nav>
 
       <div class="header-right">
-        <a
-          class="icon-btn"
-          href="https://github.com/Percolation-Labs/ufd"
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label="View UFD on GitHub"
-        >
-          <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-            <path fill-rule="evenodd" clip-rule="evenodd" d="M10 1.8a8.2 8.2 0 0 0-2.59 15.98c.41.08.56-.18.56-.4v-1.42c-2.28.5-2.76-1.1-2.76-1.1-.37-.95-.91-1.2-.91-1.2-.75-.51.06-.5.06-.5.83.06 1.26.85 1.26.85.74 1.26 1.93.9 2.4.69.07-.53.29-.9.52-1.1-1.82-.21-3.74-.91-3.74-4.05 0-.9.32-1.63.84-2.2-.08-.21-.36-1.04.08-2.17 0 0 .69-.22 2.26.84a7.8 7.8 0 0 1 4.1 0c1.57-1.06 2.26-.84 2.26-.84.44 1.13.16 1.96.08 2.17.52.57.84 1.3.84 2.2 0 3.15-1.92 3.84-3.75 4.04.3.25.56.75.56 1.52v2.25c0 .22.15.48.57.4A8.2 8.2 0 0 0 10 1.8Z"/>
-          </svg>
+        <a class="icon-btn" href="https://github.com/Percolation-Labs/ufd" target="_blank" rel="noopener noreferrer" aria-label="View UFD on GitHub">
+          <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M10 1.8a8.2 8.2 0 0 0-2.59 15.98c.41.08.56-.18.56-.4v-1.42c-2.28.5-2.76-1.1-2.76-1.1-.37-.95-.91-1.2-.91-1.2-.75-.51.06-.5.06-.5.83.06 1.26.85 1.26.85.74 1.26 1.93.9 2.4.69.07-.53.29-.9.52-1.1-1.82-.21-3.74-.91-3.74-4.05 0-.9.32-1.63.84-2.2-.08-.21-.36-1.04.08-2.17 0 0 .69-.22 2.26.84a7.8 7.8 0 0 1 4.1 0c1.57-1.06 2.26-.84 2.26-.84.44 1.13.16 1.96.08 2.17.52.57.84 1.3.84 2.2 0 3.15-1.92 3.84-3.75 4.04.3.25.56.75.56 1.52v2.25c0 .22.15.48.57.4A8.2 8.2 0 0 0 10 1.8Z"/></svg>
           <span class="github-label">GitHub</span>
         </a>
-
-        <button
-          id="theme-toggle"
-          class="icon-btn theme-toggle"
-          type="button"
-          aria-label="Switch to dark theme"
-          title="Switch to dark theme"
-          aria-pressed="false"
-        >
-          <svg class="icon-moon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
-            <path d="M16.5 12.2A6.8 6.8 0 0 1 7.8 3.5a6.8 6.8 0 1 0 8.7 8.7Z" stroke-linejoin="round"/>
-          </svg>
-          <svg class="icon-sun" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
-            <circle cx="10" cy="10" r="3.5"/>
-            <path d="M10 2.5v2M10 15.5v2M2.5 10h2M15.5 10h2M4.7 4.7l1.4 1.4M13.9 13.9l1.4 1.4M15.3 4.7l-1.4 1.4M6.1 13.9l-1.4 1.4" stroke-linecap="round"/>
-          </svg>
+        <button id="theme-toggle" class="icon-btn theme-toggle" type="button" aria-label="Switch to dark theme" title="Switch to dark theme" aria-pressed="false">
+          <svg class="icon-moon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M16.5 12.2A6.8 6.8 0 0 1 7.8 3.5a6.8 6.8 0 1 0 8.7 8.7Z" stroke-linejoin="round"/></svg>
+          <svg class="icon-sun" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="10" cy="10" r="3.5"/><path d="M10 2.5v2M10 15.5v2M2.5 10h2M15.5 10h2M4.7 4.7l1.4 1.4M13.9 13.9l1.4 1.4M15.3 4.7l-1.4 1.4M6.1 13.9l-1.4 1.4" stroke-linecap="round"/></svg>
         </button>
       </div>
     </div>
@@ -104,6 +70,13 @@
           <li><a class="nav-link" href="agents.html"><span>Agents, Tools &amp; Approvals</span></a></li>
           <li><a class="nav-link" href="uf-integration.html"><span>Running Inside UF</span></a></li>
           <li><a class="nav-link" href="streaming.html"><span>AG-UI Streaming &amp; HTTP API</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group">
+        <p class="nav-group-title">How-To Guides &amp; Recipes</p>
+        <ul class="nav-list">
+          <li><a class="nav-link" href="decision-cookbook.html"><span>Decision Model Cookbook</span></a></li>
+          <li><a class="nav-link" href="agent-recipes.html"><span>Building Agentic Systems</span></a></li>
         </ul>
       </div>
       <div class="nav-group">
@@ -134,51 +107,137 @@
     <main id="main" class="main-content">
       <header class="page-head">
         <p class="page-breadcrumb">Getting Started</p>
-        <h1>Quickstart (5 Minutes)</h1>
-        <p class="page-lead">Build UFD, validate and run a deterministic decision policy with zero API keys, and explore the offline finance demo.</p>
+        <h1>Quickstart: Your First Agent Inside UF</h1>
+        <p class="page-lead">The recommended way to use UFD is directly inside a <a href="https://percolation-labs.github.io/uf/">UF</a> project &mdash; one binary hosting your typed UF tools, your UFD agent, approval gates, AG-UI SSE streaming, and embedded Recollect state.</p>
       </header>
 
-      <section id="build" class="doc-section">
-        <h2>1. Clone &amp; Install Dependencies</h2>
-        <p>Requires OCaml 5.2+ and opam:</p>
+      <section id="install" class="doc-section">
+        <h2>1. Install UF &amp; Link the UFD Libraries</h2>
+        <p>Make sure you have the <a href="https://percolation-labs.github.io/uf/quickstart.html"><code>uf</code> CLI</a> installed, then install the <code>ufd</code> OCaml libraries into your opam switch once so any UF project can link them in <code>uf.json</code>:</p>
 
         <div class="code-block">
           <div class="code-header">
-            <span class="code-label"><span>Clone UFD and build</span><span class="code-lang">sh</span></span>
+            <span class="code-label"><span>Verify uf and install ufd libraries into your opam switch</span><span class="code-lang">sh</span></span>
           </div>
-<pre><code>git clone https://github.com/Percolation-Labs/ufd.git
+<pre><code><span class="tok-cm"># If you don't have UF yet (macOS Homebrew):</span>
+<span class="tok-cm"># brew tap percolation-labs/uf https://github.com/Percolation-Labs/uf.git &amp;&amp; brew install percolation-labs/uf/uf</span>
+uf doctor
+
+git clone https://github.com/Percolation-Labs/ufd.git
 cd ufd
 opam install . --deps-only
-opam exec -- dune build</code></pre>
+opam exec -- dune build &amp;&amp; opam exec -- dune install</code></pre>
         </div>
       </section>
 
-      <section id="first-decision" class="doc-section">
-        <h2>2. Evaluate a Decision Policy (No API Key Needed)</h2>
+      <section id="define-tool-and-agent" class="doc-section">
+        <h2>2. Connect a UF Tool to Your First Agent</h2>
+        <p>Every UF project can embed UFD directly by adding <code>"recollect": "local"</code> and the UFD libraries to <code>uf.json</code>. The repository includes a complete ready-to-run project in <code>examples/uf_agent/</code>:</p>
+
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-label"><span>examples/uf_agent/uf.json</span><span class="code-lang">json</span></span>
+          </div>
+<pre><code>{
+  <span class="tok-str">"recollect"</span>: <span class="tok-str">"local"</span>,
+  <span class="tok-str">"libraries"</span>: [<span class="tok-str">"ufd"</span>, <span class="tok-str">"ufd.chat"</span>, <span class="tok-str">"ufd.providers"</span>]
+}</code></pre>
+        </div>
+
+        <p>Inside <code>examples/uf_agent/functions.ml</code>, you write ordinary typed UF functions &mdash; such as <code>post_message</code>, <code>save_note</code>, and <code>get_note</code> persisted in embedded Recollect &mdash; and wire them directly into UFD's <code>Chat.Ports</code> so your agent can call them with pinned schemas and approval gates:</p>
+
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-label"><span>examples/uf_agent/functions.ml &mdash; UF tool + UFD agent bridge (excerpt)</span><span class="code-lang">OCaml</span></span>
+          </div>
+<pre><code><span class="tok-cm">(* 1. Ordinary typed UF tool backed by embedded Recollect (.ufs/) *)</span>
+<span class="tok-kw">let%universal</span> <span class="tok-fn">post_message</span> : <span class="tok-ty">post_input</span> -&gt; (<span class="tok-ty">post_out</span>, <span class="tok-ty">string</span>) <span class="tok-ty">result Lwt.t</span> =
+ <span class="tok-kw">fun</span> q -&gt; do_post q
+<span class="tok-attr">[@@description</span> <span class="tok-str">"Post a message to a room."</span><span class="tok-attr">]</span> <span class="tok-attr">[@@scope</span> <span class="tok-str">"rooms:write"</span><span class="tok-attr">]</span>
+
+<span class="tok-cm">(* 2. Expose UF tools to UFD and sync their schemas into Recollect *)</span>
+<span class="tok-kw">let</span> backend = Chat.Ports.{ list = (<span class="tok-kw">fun</span> _ -&gt; Lwt.return tool_defs); call = dispatch }
+<span class="tok-kw">let</span> auto = [ <span class="tok-str">"post_message"</span>; <span class="tok-str">"get_note"</span> ] <span class="tok-cm">(* save_note requires approval *)</span>
+
+<span class="tok-cm">(* 3. Expose save_agent and streaming AG-UI turns as native UF endpoints *)</span>
+<span class="tok-kw">let%universal</span> <span class="tok-fn">save_agent</span> : <span class="tok-ty">json_obj</span> -&gt; (<span class="tok-ty">json_obj</span>, <span class="tok-ty">string</span>) <span class="tok-ty">result Lwt.t</span> =
+ <span class="tok-kw">fun</span> q -&gt; Ufd_bridge.run (<span class="tok-kw">fun</span> t ctx -&gt; Chat.save t ctx None (to_basic q))
+<span class="tok-attr">[@@scope</span> <span class="tok-str">"agents:admin"</span><span class="tok-attr">]</span>
+
+<span class="tok-kw">let%universal</span> <span class="tok-fn">stream_agent</span> : <span class="tok-ty">json_obj</span> -&gt; (<span class="tok-ty">json_obj Lwt_stream.t</span>, <span class="tok-ty">string</span>) <span class="tok-ty">result Lwt.t</span> =
+ <span class="tok-kw">fun</span> q -&gt; ... Chat.stream_ag_ui <span class="tok-flag">~authorized</span> t ctx agent b ...
+<span class="tok-attr">[@@execution</span> Stream<span class="tok-attr">]</span> <span class="tok-attr">[@@scope</span> <span class="tok-str">"agents:run"</span><span class="tok-attr">]</span></code></pre>
+        </div>
+      </section>
+
+      <section id="run-in-uf" class="doc-section">
+        <h2>3. Build, Serve &amp; Run Your First Agent Turn</h2>
         <ol class="step-list">
           <li class="step-item">
-            <p class="step-title">Validate and run the memory admission policy</p>
-            <p>This deterministic policy checks source freshness, quality score, and personal-data flags &mdash; no LLM call is made:</p>
+            <p class="step-title">Generate a local key, build, and start <code>uf serve</code></p>
+            <p>Export <code>OPENAI_API_KEY</code> to have a live LLM invoke your UF tools, or omit it to test the entire tool-sync, ontology, and AG-UI SSE pipeline locally with synthetic replies:</p>
 
         <div class="code-block">
           <div class="code-header">
-            <span class="code-label"><span>Validate & evaluate examples/memory/admission.json</span><span class="code-lang">sh</span></span>
+            <span class="code-label"><span>Build and serve examples/uf_agent via UF</span><span class="code-lang">sh</span></span>
           </div>
-<pre><code>opam exec -- dune exec ufd -- validate examples/memory/admission.json
-opam exec -- dune exec ufd -- evaluate examples/memory/admission.json examples/memory/input.json</code></pre>
+<pre><code>cd examples/uf_agent
+uf key
+uf build
+<span class="tok-cm"># Optional: export OPENAI_API_KEY="sk-..." for live OpenAI tool calling</span>
+UF_STREAM_DEADLINE=120 uf serve &amp;</code></pre>
         </div>
           </li>
+
           <li class="step-item">
-            <p class="step-title">Try the offline finance demo</p>
-            <p>UFD includes an explicit offline demo that exercises a decision tree, trace recording, and approval flow with synthetic fixtures:</p>
+            <p class="step-title">Mint a scoped token and register your first agent</p>
+            <p>Attach your UF tools (<code>post_message</code>, <code>save_note</code>, <code>get_note</code>) to the agent and mark <code>save_note</code> as approval-gated. UFD pins the exact tool revisions inside embedded UFS:</p>
 
         <div class="code-block">
           <div class="code-header">
-            <span class="code-label"><span>Run the offline finance demo</span><span class="code-lang">sh</span></span>
+            <span class="code-label"><span>Mint UF token &amp; register ops_coordinator via POST /save_agent</span><span class="code-lang">sh</span></span>
           </div>
-<pre><code>opam exec -- dune exec ufd -- demo
-<span class="tok-cm"># Or start the finance HTTP server:</span>
-opam exec -- dune exec ufd -- serve --finance</code></pre>
+<pre><code>export TOKEN="$(uf token alice --scopes 'agents:admin agents:run rooms:read rooms:write')"
+
+curl -sS -X POST http://127.0.0.1:8787/save_agent \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "name": "ops_coordinator",
+    "model": "gpt-4.1-mini",
+    "instructions": "Help coordinate room messages and notes using the connected UF tools.",
+    "tools": ["post_message", "save_note", "get_note"],
+    "approval_tools": ["save_note"],
+    "enabled": true,
+    "max_steps": 4
+  }'</code></pre>
+        </div>
+          </li>
+
+          <li class="step-item">
+            <p class="step-title">Stream an agent turn &amp; inspect tool results</p>
+            <p>Send a message to <code>POST /stream_agent</code> with <code>Accept: text/event-stream</code> to watch live AG-UI events (<code>RUN_STARTED</code>, <code>TOOL_CALL_START</code>, <code>TOOL_CALL_RESULT</code>, <code>TEXT_MESSAGE_CONTENT</code>, <code>RUN_FINISHED</code>):</p>
+
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-label"><span>Stream a turn over SSE and call the UF tool directly</span><span class="code-lang">sh</span></span>
+          </div>
+<pre><code>curl -sS -N -X POST http://127.0.0.1:8787/stream_agent \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -H "Accept: text/event-stream" \
+  -d '{
+    "agent": "ops_coordinator",
+    "runId": "r1",
+    "threadId": "t1",
+    "messages": [{"id": "m1", "role": "user", "content": "Post hello to room launch"}]
+  }'
+
+<span class="tok-cm"># You can also call the exact same UF tool directly over HTTP (or via `UF_TOKEN="$TOKEN" uf run ...`):</span>
+curl -sS -X POST http://127.0.0.1:8787/post_message \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"room":"launch","body":"hello from uf"}'</code></pre>
         </div>
           </li>
         </ol>
@@ -187,18 +246,28 @@ opam exec -- dune exec ufd -- serve --finance</code></pre>
           <summary>
             <span class="concept-summary-left">
               <span class="concept-pill">Concept</span>
-              <span>Why does `validate` run before `evaluate`?</span>
+              <span>Why run UFD from UF instead of as a separate server?</span>
             </span>
-            <svg class="concept-chevron" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-              <path d="M5.5 7.5 10 12l4.5-4.5" stroke-linecap="round" stroke-linejoin="round"/>
-            </svg>
+            <svg class="concept-chevron" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5.5 7.5 10 12l4.5-4.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
           </summary>
           <div class="concept-body">
-            
-<p>UFD compiles every JSON decision policy into a strongly typed OCaml expression AST. At compile time it rejects duplicate node IDs, dangling <code>ref</code> targets, cycles, unused definitions, type mismatches, and trees exceeding 1,024 nodes &mdash; before any production traffic touches the policy.</p>
-
+            <p>Running UFD inside your UF project gives you <strong>one compiled binary</strong>, one JWT/OIDC auth boundary, in-process typed tool calls with zero extra network hops, automatic OpenAPI playground (<code>http://127.0.0.1:8787/docs</code>) and MCP exposure, and embedded bitemporal Recollect storage in <code>.ufs/</code>. If your UF tools live on a separate host, see <a href="streaming.html">AG-UI Streaming &amp; Standalone HTTP API</a> to connect <code>ufd serve</code> over MCP.</p>
           </div>
         </details>
+      </section>
+
+      <section id="standalone-cli" class="doc-section">
+        <h2>4. Optional: Evaluate a Standalone Decision Policy</h2>
+        <p>Want to test UFD's deterministic decision tree compiler by itself with zero API keys and no UF server? From the <code>ufd</code> repo root:</p>
+
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-label"><span>Validate &amp; evaluate examples/memory/admission.json</span><span class="code-lang">sh</span></span>
+          </div>
+<pre><code>opam exec -- dune exec ufd -- validate examples/memory/admission.json
+opam exec -- dune exec ufd -- evaluate examples/memory/admission.json examples/memory/input.json</code></pre>
+        </div>
+        <p>Next: explore real policies in the <a href="decision-cookbook.html">Decision Model Cookbook</a> and end-to-end systems in <a href="agent-recipes.html">Building Real Agentic Systems</a>.</p>
       </section>
 
       <details class="prompt-box">
@@ -207,26 +276,24 @@ opam exec -- dune exec ufd -- serve --finance</code></pre>
             <span class="prompt-pill">AI-First</span>
             <span>Prompts for Agents</span>
           </span>
-          <svg class="concept-chevron" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-            <path d="M5.5 7.5 10 12l4.5-4.5" stroke-linecap="round" stroke-linejoin="round"/>
-          </svg>
+          <svg class="concept-chevron" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5.5 7.5 10 12l4.5-4.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </summary>
         <div class="prompt-body">
           <p>Copy a prompt into your coding agent. Point your agent at <a href="llms.txt"><code>llms.txt</code></a> for compact machine-readable UFD docs.</p>
 
         <div class="code-block">
           <div class="code-header">
-            <span class="code-label"><span>Run UFD quickstart and offline demo</span><span class="code-lang">prompt</span></span>
+            <span class="code-label"><span>Build and run your first UFD agent inside UF</span><span class="code-lang">prompt</span></span>
           </div>
-<pre><code>Using https://percolation-labs.github.io/ufd/llms.txt, validate and evaluate `examples/memory/admission.json` against `examples/memory/input.json`, then run `opam exec -- dune exec ufd -- demo` and summarize the recorded trace.</code></pre>
+<pre><code>Using https://percolation-labs.github.io/ufd/llms.txt and https://percolation-labs.github.io/uf/llms.txt, install ufd into the opam switch, start `examples/uf_agent` via `uf key &amp;&amp; uf build &amp;&amp; UF_STREAM_DEADLINE=120 uf serve`, register `ops_coordinator` with `POST /save_agent`, and verify an AG-UI SSE turn via `POST /stream_agent`.</code></pre>
         </div>
         </div>
       </details>
       <div class="xref-strip" aria-label="Related guides">
         <span class="xref-label">Related:</span>
-        <a class="xref-pill" href="decisions.html">Typed Decision Policies</a>
+        <a class="xref-pill" href="agent-recipes.html">Building Agentic Systems</a>
+        <a class="xref-pill" href="decision-cookbook.html">Decision Model Cookbook</a>
         <a class="xref-pill" href="https://percolation-labs.github.io/uf/quickstart.html">UF Quickstart</a>
-        <a class="xref-pill" href="https://percolation-labs.github.io/ufs/quickstart.html">UFS Quickstart</a>
       </div>
 
       <nav class="page-pager" aria-label="Guide pagination">
@@ -244,8 +311,10 @@ opam exec -- dune exec ufd -- serve --finance</code></pre>
     <aside class="on-this-page" aria-label="On this page">
       <p class="toc-heading">On This Page</p>
       <ul class="toc-list">
-        <li><a class="toc-link" href="#build">1. Clone & Build</a></li>
-        <li><a class="toc-link" href="#first-decision">2. Run a Decision</a></li>
+        <li><a class="toc-link" href="#install">1. Install UF &amp; UFD</a></li>
+        <li><a class="toc-link" href="#define-tool-and-agent">2. Connect a UF Tool</a></li>
+        <li><a class="toc-link" href="#run-in-uf">3. Build, Serve &amp; Stream</a></li>
+        <li><a class="toc-link" href="#standalone-cli">4. Standalone Decisions</a></li>
       </ul>
     </aside>
   </div>
@@ -255,8 +324,8 @@ opam exec -- dune exec ufd -- serve --finance</code></pre>
       <span>Percolation Labs &middot; Universal Function Decisions (UFD)</span>
       <div class="footer-links">
         <a href="quickstart.html">Quickstart</a>
-        <a href="decisions.html">Decisions</a>
-        <a href="uf-integration.html">Run Inside UF</a>
+        <a href="decision-cookbook.html">Decision Cookbook</a>
+        <a href="agent-recipes.html">Agentic Systems</a>
         <a href="llms.txt">llms.txt</a>
         <a href="admin.html">Admin / BotBoard</a>
         <a href="https://github.com/Percolation-Labs/ufd" target="_blank" rel="noopener noreferrer">GitHub</a>

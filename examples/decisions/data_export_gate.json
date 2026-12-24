@@ -1,0 +1,120 @@
+{
+  "format": 2,
+  "name": "data_export_gate",
+  "input": {
+    "contains_pii": "bool",
+    "has_signed_dpa": "bool",
+    "row_count": "int",
+    "sensitivity_score": "int"
+  },
+  "output": [
+    "allow",
+    "require_approval",
+    "deny"
+  ],
+  "definitions": {
+    "pii_unprotected": {
+      "type": "bool",
+      "root": {
+        "id": "pii_and",
+        "op": "and",
+        "terms": [
+          {
+            "id": "has_pii",
+            "op": "field",
+            "name": "contains_pii"
+          },
+          {
+            "id": "missing_dpa",
+            "op": "not",
+            "term": {
+              "id": "dpa_flag",
+              "op": "field",
+              "name": "has_signed_dpa"
+            }
+          }
+        ]
+      }
+    },
+    "high_sensitivity": {
+      "type": "bool",
+      "root": {
+        "id": "sens_check",
+        "op": "score_at_least",
+        "unit": "sensitivity",
+        "minimum": 70,
+        "score": {
+          "id": "sens_score",
+          "op": "score",
+          "field": "sensitivity_score",
+          "scale": {
+            "unit": "sensitivity",
+            "min": 0,
+            "max": 100
+          }
+        }
+      }
+    },
+    "bulk_export": {
+      "type": "bool",
+      "root": {
+        "id": "many_rows",
+        "op": "greater",
+        "left": {
+          "id": "rows_field",
+          "op": "field",
+          "name": "row_count"
+        },
+        "right": {
+          "id": "bulk_limit",
+          "op": "int",
+          "value": 10000
+        }
+      }
+    }
+  },
+  "root": {
+    "id": "compliance_gate",
+    "op": "if",
+    "test": {
+      "id": "block_pii",
+      "op": "ref",
+      "name": "pii_unprotected"
+    },
+    "then": {
+      "id": "deny_export",
+      "op": "literal",
+      "value": "deny"
+    },
+    "else": {
+      "id": "review_gate",
+      "op": "if",
+      "test": {
+        "id": "needs_review",
+        "op": "or",
+        "terms": [
+          {
+            "id": "ref_sens",
+            "op": "ref",
+            "name": "high_sensitivity"
+          },
+          {
+            "id": "ref_bulk",
+            "op": "ref",
+            "name": "bulk_export"
+          }
+        ]
+      },
+      "then": {
+        "id": "approve_export",
+        "op": "literal",
+        "value": "require_approval"
+      },
+      "else": {
+        "id": "allow_export",
+        "op": "literal",
+        "value": "allow"
+      }
+    }
+  }
+}

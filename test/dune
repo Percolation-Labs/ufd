@@ -139,6 +139,16 @@
  (deps ../examples/memory/admission.json))
 
 (test
+ (name decision_examples)
+ (modules decision_examples)
+ (libraries decision otel ufd_core lwt lwt.unix)
+ (deps
+  ../examples/decisions/refund_gate.json
+  ../examples/decisions/deploy_release.json
+  ../examples/decisions/support_triage.json
+  ../examples/decisions/data_export_gate.json))
+
+(test
  (name recollect_driver)
  (modules recollect_driver)
  (libraries

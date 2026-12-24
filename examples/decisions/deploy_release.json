@@ -1,0 +1,136 @@
+{
+  "format": 2,
+  "name": "deploy_release",
+  "input": {
+    "tests_passed": "bool",
+    "rollback_ready": "bool",
+    "is_freeze_window": "bool",
+    "canary_error_bps": "int",
+    "coverage_pct": "int"
+  },
+  "output": [
+    "allow",
+    "require_approval",
+    "deny"
+  ],
+  "definitions": {
+    "baseline_safe": {
+      "type": "bool",
+      "root": {
+        "id": "baseline_and",
+        "op": "and",
+        "terms": [
+          {
+            "id": "ci_green",
+            "op": "field",
+            "name": "tests_passed"
+          },
+          {
+            "id": "has_rollback",
+            "op": "field",
+            "name": "rollback_ready"
+          },
+          {
+            "id": "canary_under_hard_limit",
+            "op": "not",
+            "term": {
+              "id": "canary_broken",
+              "op": "greater",
+              "left": {
+                "id": "err_bps_hard",
+                "op": "field",
+                "name": "canary_error_bps"
+              },
+              "right": {
+                "id": "hard_bps_cap",
+                "op": "int",
+                "value": 200
+              }
+            }
+          }
+        ]
+      }
+    },
+    "needs_human_signoff": {
+      "type": "bool",
+      "root": {
+        "id": "signoff_or",
+        "op": "or",
+        "terms": [
+          {
+            "id": "in_freeze",
+            "op": "field",
+            "name": "is_freeze_window"
+          },
+          {
+            "id": "elevated_canary",
+            "op": "greater",
+            "left": {
+              "id": "err_bps_soft",
+              "op": "field",
+              "name": "canary_error_bps"
+            },
+            "right": {
+              "id": "soft_bps_cap",
+              "op": "int",
+              "value": 25
+            }
+          },
+          {
+            "id": "low_coverage",
+            "op": "not",
+            "term": {
+              "id": "cov_ok",
+              "op": "score_at_least",
+              "unit": "percent",
+              "minimum": 80,
+              "score": {
+                "id": "cov_score",
+                "op": "score",
+                "field": "coverage_pct",
+                "scale": {
+                  "unit": "percent",
+                  "min": 0,
+                  "max": 100
+                }
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "root": {
+    "id": "safety_gate",
+    "op": "if",
+    "test": {
+      "id": "check_baseline",
+      "op": "ref",
+      "name": "baseline_safe"
+    },
+    "then": {
+      "id": "signoff_gate",
+      "op": "if",
+      "test": {
+        "id": "check_signoff",
+        "op": "ref",
+        "name": "needs_human_signoff"
+      },
+      "then": {
+        "id": "escalate_release",
+        "op": "literal",
+        "value": "require_approval"
+      },
+      "else": {
+        "id": "ship_release",
+        "op": "literal",
+        "value": "allow"
+      }
+    },
+    "else": {
+      "id": "block_release",
+      "op": "literal",
+      "value": "deny"
+    }
+  }
+}

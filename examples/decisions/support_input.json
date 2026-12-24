@@ -1,0 +1,1 @@
+{"is_enterprise": true, "has_repro": false, "severity_score": 65, "ticket_body": "API requests in eu-west are returning 503 for all our production webhooks since 09:14 UTC."}

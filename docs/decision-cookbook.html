@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Decision Model Cookbook &mdash; UFD Docs</title>
+  <meta name="description" content="Four real-world UFD format-2 decision policies: refund approval gates, deployment release gates, multi-class support triage with threshold simulation, and PII data export compliance.">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;450;500;600;700;750&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <script>
+    (function () {
+      try {
+        if (localStorage.getItem('percolation-labs-theme') === 'dark') {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+      } catch (_) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="site.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="header-left">
+        <button id="mobile-menu-btn" class="icon-btn mobile-menu-btn" type="button" aria-label="Toggle navigation menu" aria-controls="sidebar-toc" aria-expanded="false">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 5.5h14M3 10h14M3 14.5h14" stroke-linecap="round"/></svg>
+        </button>
+        <a class="brand" href="index.html">
+          <span class="brand-name"><span class="brand-text-full">Percolation Labs</span><span class="brand-tag">UFD</span></span>
+        </a>
+      </div>
+      <nav class="suite-nav" aria-label="Percolation Labs documentation suite">
+        <a class="suite-pill" href="https://percolation-labs.github.io/uf/">UF</a>
+        <a class="suite-pill" href="https://percolation-labs.github.io/ufs/">UFS</a>
+        <a class="suite-pill is-active" href="https://percolation-labs.github.io/ufd/" aria-current="page">UFD</a>
+      </nav>
+      <div class="header-right">
+        <a class="icon-btn" href="https://github.com/Percolation-Labs/ufd" target="_blank" rel="noopener noreferrer" aria-label="View UFD on GitHub">
+          <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M10 1.8a8.2 8.2 0 0 0-2.59 15.98c.41.08.56-.18.56-.4v-1.42c-2.28.5-2.76-1.1-2.76-1.1-.37-.95-.91-1.2-.91-1.2-.75-.51.06-.5.06-.5.83.06 1.26.85 1.26.85.74 1.26 1.93.9 2.4.69.07-.53.29-.9.52-1.1-1.82-.21-3.74-.91-3.74-4.05 0-.9.32-1.63.84-2.2-.08-.21-.36-1.04.08-2.17 0 0 .69-.22 2.26.84a7.8 7.8 0 0 1 4.1 0c1.57-1.06 2.26-.84 2.26-.84.44 1.13.16 1.96.08 2.17.52.57.84 1.3.84 2.2 0 3.15-1.92 3.84-3.75 4.04.3.25.56.75.56 1.52v2.25c0 .22.15.48.57.4A8.2 8.2 0 0 0 10 1.8Z"/></svg>
+          <span class="github-label">GitHub</span>
+        </a>
+        <button id="theme-toggle" class="icon-btn theme-toggle" type="button" aria-label="Switch to dark theme" title="Switch to dark theme" aria-pressed="false">
+          <svg class="icon-moon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M16.5 12.2A6.8 6.8 0 0 1 7.8 3.5a6.8 6.8 0 1 0 8.7 8.7Z" stroke-linejoin="round"/></svg>
+          <svg class="icon-sun" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="10" cy="10" r="3.5"/><path d="M10 2.5v2M10 15.5v2M2.5 10h2M15.5 10h2M4.7 4.7l1.4 1.4M13.9 13.9l1.4 1.4M15.3 4.7l-1.4 1.4M6.1 13.9l-1.4 1.4" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="page-shell is-book">
+    <aside id="sidebar-toc" class="sidebar" aria-label="Documentation navigation">
+      <div class="nav-group">
+        <p class="nav-group-title">Getting Started</p>
+        <ul class="nav-list">
+          <li><a class="nav-link" href="index.html"><span>Introduction</span></a></li>
+          <li><a class="nav-link" href="quickstart.html"><span>Quickstart (5 min)</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group">
+        <p class="nav-group-title">Core Guides</p>
+        <ul class="nav-list">
+          <li><a class="nav-link" href="decisions.html"><span>Typed Decision Policies</span></a></li>
+          <li><a class="nav-link" href="agents.html"><span>Agents, Tools &amp; Approvals</span></a></li>
+          <li><a class="nav-link" href="uf-integration.html"><span>Running Inside UF</span></a></li>
+          <li><a class="nav-link" href="streaming.html"><span>AG-UI Streaming &amp; HTTP API</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group">
+        <p class="nav-group-title">How-To Guides &amp; Recipes</p>
+        <ul class="nav-list">
+          <li><a class="nav-link is-active" href="decision-cookbook.html" aria-current="page"><span>Decision Model Cookbook</span></a></li>
+          <li><a class="nav-link" href="agent-recipes.html"><span>Building Agentic Systems</span></a></li>
+        </ul>
+      </div>
+      <div class="nav-group">
+        <p class="nav-group-title">Operations &amp; Reference</p>
+        <ul class="nav-list">
+          <li><a class="nav-link" href="reference.html"><span>CLI, Libraries &amp; Env Reference</span></a></li>
+        </ul>
+      </div>
+      <hr class="nav-divider">
+      <div class="nav-group">
+        <p class="nav-group-title">Project &amp; Admin</p>
+        <ul class="nav-list">
+          <li><a class="nav-link" href="admin.html"><span>BotBoard &amp; Surface Schematic</span><span class="nav-badge">Admin</span></a></li>
+        </ul>
+      </div>
+      <div class="sidebar-meta">
+        <p class="sidebar-meta-title">Percolation Suite</p>
+        <ul class="sidebar-meta-links">
+          <li><a href="https://percolation-labs.github.io/uf/">UF &mdash; Universal Functions</a></li>
+          <li><a href="https://percolation-labs.github.io/ufs/">UFS &mdash; Recollect Storage</a></li>
+          <li><a href="https://percolation-labs.github.io/ufd/">UFD &mdash; Decisions &amp; Agents</a></li>
+          <li><a href="https://github.com/Percolation-Labs/BotBoard" target="_blank" rel="noopener noreferrer">BotBoard (bb) &nearr;</a></li>
+          <li><a href="llms.txt">llms.txt (Agent Index)</a></li>
+        </ul>
+      </div>
+    </aside>
+
+    <main id="main" class="main-content">
+      <header class="page-head">
+        <p class="page-breadcrumb">How-To Guides &amp; Recipes</p>
+        <h1>Decision Model Cookbook</h1>
+        <p class="page-lead">Four complete, tested format-2 decision policies you can copy, validate, evaluate, replay, and attach directly to UFD agents. Every file lives in <code>examples/decisions/</code> and is verified in CI.</p>
+      </header>
+
+      <section id="patterns-overview" class="doc-section">
+        <h2>Choosing the Right Decision Pattern</h2>
+        <div class="table-wrap">
+          <table class="doc-table">
+            <thead>
+              <tr><th>Recipe</th><th>File</th><th>Primitives Shown</th><th>Model Needed?</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>1. Refund &amp; Fraud Gate</strong></td>
+                <td><code>examples/decisions/refund_gate.json</code></td>
+                <td><code>definitions</code> + <code>ref</code>, <code>score_at_least</code>, <code>allow</code> / <code>require_approval</code> / <code>deny</code> agent tool gate</td>
+                <td>No</td>
+              </tr>
+              <tr>
+                <td><strong>2. Production Release Gate</strong></td>
+                <td><code>examples/decisions/deploy_release.json</code></td>
+                <td>Fail-closed CI &amp; rollback guards, freeze-window escalation, coverage score</td>
+                <td>No</td>
+              </tr>
+              <tr>
+                <td><strong>3. Support &amp; Incident Triage</strong></td>
+                <td><code>examples/decisions/support_triage.json</code></td>
+                <td>Short-circuit guard + ONE memoized <code>choose</code> judgment reused across 3 rules + <code>simulate</code> sweeps</td>
+                <td>Only on non-critical tickets</td>
+              </tr>
+              <tr>
+                <td><strong>4. PII &amp; Bulk Export Gate</strong></td>
+                <td><code>examples/decisions/data_export_gate.json</code></td>
+                <td>Compliance hard-blocks (PII without DPA), row-count &amp; sensitivity review</td>
+                <td>No</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <details class="concept-box">
+          <summary>
+            <span class="concept-summary-left">
+              <span class="concept-pill">Convention</span>
+              <span>How decision outcomes map automatically into agent tool approvals</span>
+            </span>
+            <svg class="concept-chevron" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5.5 7.5 10 12l4.5-4.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </summary>
+          <div class="concept-body">
+            <p>When you attach a <code>decision_model</code> to an agent's <code>decision_models</code> list, <code>Approval.gate</code> evaluates it before executing each tool call and maps the returned outcome string (case-insensitive) into one of three verdicts:</p>
+            <ul>
+              <li><code>deny</code>, <code>denied</code>, <code>reject</code>, <code>block</code> &rarr; <strong>Deny</strong> (rejects the call immediately; never executes the tool).</li>
+              <li><code>approve</code>, <code>require_approval</code>, <code>escalate</code>, <code>review</code> &rarr; <strong>Approve</strong> (pauses the AG-UI stream with an interrupt until a human approves).</li>
+              <li>Any other label (e.g. <code>allow</code>) &rarr; <strong>Allow</strong> (executes immediately unless another gate requires approval).</li>
+            </ul>
+          </div>
+        </details>
+      </section>
+
+      <section id="refund-gate" class="doc-section">
+        <h2>1. Refund &amp; Fraud Risk Gate (Agent Tool Policy)</h2>
+        <p>
+          <strong>Goal:</strong> Let an agent automatically refund small orders for trusted customers, pause for human sign-off on high-value or new-account refunds, and hard-block refunds with missing receipts, extreme amounts (&gt; $5,000), or very low trust (&lt; 25/100).
+        </p>
+        <p>
+          Notice how <code>definitions</code> breaks the policy into three readable, reusable subgraphs (<code>high_trust</code>, <code>hard_block</code>, <code>auto_eligible</code>) and uses a bounded <code>trust_points</code> score (0..100) so out-of-range inputs fail closed at runtime.
+        </p>
+
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-label"><span>examples/decisions/refund_gate.json (key structure)</span><span class="code-lang">json</span></span>
+          </div>
+<pre><code>{
+  <span class="tok-str">"format"</span>: 2,
+  <span class="tok-str">"name"</span>: <span class="tok-str">"refund_gate"</span>,
+  <span class="tok-str">"input"</span>: {
+    <span class="tok-str">"amount_cents"</span>: <span class="tok-str">"int"</span>, <span class="tok-str">"account_age_days"</span>: <span class="tok-str">"int"</span>,
+    <span class="tok-str">"trust_score"</span>: <span class="tok-str">"int"</span>, <span class="tok-str">"has_receipt"</span>: <span class="tok-str">"bool"</span>, <span class="tok-str">"is_vip"</span>: <span class="tok-str">"bool"</span>
+  },
+  <span class="tok-str">"output"</span>: [<span class="tok-str">"allow"</span>, <span class="tok-str">"require_approval"</span>, <span class="tok-str">"deny"</span>],
+  <span class="tok-str">"definitions"</span>: {
+    <span class="tok-str">"high_trust"</span>: {
+      <span class="tok-str">"type"</span>: <span class="tok-str">"bool"</span>,
+      <span class="tok-str">"root"</span>: {
+        <span class="tok-str">"id"</span>: <span class="tok-str">"trust_ok"</span>, <span class="tok-str">"op"</span>: <span class="tok-str">"score_at_least"</span>,
+        <span class="tok-str">"unit"</span>: <span class="tok-str">"trust_points"</span>, <span class="tok-str">"minimum"</span>: 70,
+        <span class="tok-str">"score"</span>: {
+          <span class="tok-str">"id"</span>: <span class="tok-str">"trust_rating"</span>, <span class="tok-str">"op"</span>: <span class="tok-str">"score"</span>, <span class="tok-str">"field"</span>: <span class="tok-str">"trust_score"</span>,
+          <span class="tok-str">"scale"</span>: { <span class="tok-str">"unit"</span>: <span class="tok-str">"trust_points"</span>, <span class="tok-str">"min"</span>: 0, <span class="tok-str">"max"</span>: 100 }
+        }
+      }
+    },
+    <span class="tok-str">"hard_block"</span>:    { <span class="tok-cm">/* !has_receipt || amount_cents &gt; 500000 || trust_score &lt; 25 */</span> },
+    <span class="tok-str">"auto_eligible"</span>: { <span class="tok-cm">/* high_trust &amp;&amp; amount_cents &lt;= 10000 &amp;&amp; (is_vip || age &gt; 30) */</span> }
+  },
+  <span class="tok-str">"root"</span>: {
+    <span class="tok-str">"id"</span>: <span class="tok-str">"deny_gate"</span>, <span class="tok-str">"op"</span>: <span class="tok-str">"if"</span>,
+    <span class="tok-str">"test"</span>: { <span class="tok-str">"id"</span>: <span class="tok-str">"check_block"</span>, <span class="tok-str">"op"</span>: <span class="tok-str">"ref"</span>, <span class="tok-str">"name"</span>: <span class="tok-str">"hard_block"</span> },
+    <span class="tok-str">"then"</span>: { <span class="tok-str">"id"</span>: <span class="tok-str">"out_deny"</span>, <span class="tok-str">"op"</span>: <span class="tok-str">"literal"</span>, <span class="tok-str">"value"</span>: <span class="tok-str">"deny"</span> },
+    <span class="tok-str">"else"</span>: {
+      <span class="tok-str">"id"</span>: <span class="tok-str">"auto_gate"</span>, <span class="tok-str">"op"</span>: <span class="tok-str">"if"</span>,
+      <span class="tok-str">"test"</span>: { <span class="tok-str">"id"</span>: <span class="tok-str">"check_auto"</span>, <span class="tok-str">"op"</span>: <span class="tok-str">"ref"</span>, <span class="tok-str">"name"</span>: <span class="tok-str">"auto_eligible"</span> },
+      <span class="tok-str">"then"</span>: { <span class="tok-str">"id"</span>: <span class="tok-str">"out_allow"</span>, <span class="tok-str">"op"</span>: <span class="tok-str">"literal"</span>, <span class="tok-str">"value"</span>: <span class="tok-str">"allow"</span> },
+      <span class="tok-str">"else"</span>: { <span class="tok-str">"id"</span>: <span class="tok-str">"out_approve"</span>, <span class="tok-str">"op"</span>: <span class="tok-str">"literal"</span>, <span class="tok-str">"value"</span>: <span class="tok-str">"require_approval"</span> }
+    }
+  }
+}</code></pre>
+        </div>
+
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-label"><span>Test all three branches offline (zero API keys)</span><span class="code-lang">sh</span></span>
+          </div>
+<pre><code>opam exec -- dune exec ufd -- validate examples/decisions/refund_gate.json
+
+<span class="tok-cm"># $45 refund, 120-day account, trust 88 -&gt; "outcome": "allow"</span>
+opam exec -- dune exec ufd -- evaluate examples/decisions/refund_gate.json examples/decisions/refund_allow.json
+
+<span class="tok-cm"># $450 refund, VIP, trust 88 -&gt; "outcome": "require_approval"</span>
+opam exec -- dune exec ufd -- evaluate examples/decisions/refund_gate.json examples/decisions/refund_approve.json
+
+<span class="tok-cm"># $45 refund, trust 15 -&gt; "outcome": "deny" (skips auto_eligible entirely)</span>
+opam exec -- dune exec ufd -- evaluate examples/decisions/refund_gate.json examples/decisions/refund_deny.json</code></pre>
+        </div>
+        <p>See <a href="agent-recipes.html#refund-ops">Recipe 1: Decision-Gated Refund Agent</a> to attach this exact policy live to a UF agent's <code>issue_refund</code> tool.</p>
+      </section>
+
+      <section id="deploy-gate" class="doc-section">
+        <h2>2. Production Deployment Release Gate</h2>
+        <p>
+          <strong>Goal:</strong> Gate an SRE/release agent or CI pipeline before promoting a release to production. Any failed CI test, missing rollback artifact, or canary error rate &gt; 200 bps (2.0%) immediately returns <code>deny</code>. Passing releases during a freeze window, with canary errors &gt; 25 bps, or test coverage &lt; 80% escalate to <code>require_approval</code>; everything else auto-ships (<code>allow</code>).
+        </p>
+
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-label"><span>Validate &amp; evaluate examples/decisions/deploy_release.json</span><span class="code-lang">sh</span></span>
+          </div>
+<pre><code>opam exec -- dune exec ufd -- validate examples/decisions/deploy_release.json
+opam exec -- dune exec ufd -- evaluate examples/decisions/deploy_release.json examples/decisions/deploy_input.json
+
+<span class="tok-cm"># Try triggering freeze-window sign-off:</span>
+echo '{"tests_passed":true,"rollback_ready":true,"is_freeze_window":true,"canary_error_bps":5,"coverage_pct":92}' &gt; /tmp/deploy_freeze.json
+opam exec -- dune exec ufd -- evaluate examples/decisions/deploy_release.json /tmp/deploy_freeze.json
+<span class="tok-cm"># -&gt; "outcome": "require_approval"</span></code></pre>
+        </div>
+      </section>
+
+      <section id="support-triage" class="doc-section">
+        <h2>3. Multi-Class Support Triage (Shared Judgment + Simulation)</h2>
+        <p>
+          <strong>Goal:</strong> Route incoming support tickets across <code>billing</code>, <code>security</code>, <code>outage</code>, <code>general</code>, and <code>human_review</code> while keeping latency and model cost bounded:
+        </p>
+        <ol>
+          <li><strong>Zero-cost deterministic fast path:</strong> If <code>severity_score &ge; 90</code> AND <code>has_repro == true</code>, route straight to <code>outage</code> without calling any classifier.</li>
+          <li><strong>One memoized judgment, three policy checks:</strong> Define <code>category</code> once under <code>definitions</code> (<code>"op": "choose"</code> over the 4 queues) and reference it via <code>"op": "ref"</code> from three different rules:
+            <ul>
+              <li><code>security_floor</code>: If <code>P(security) &ge; 0.15</code>, escalate to <code>security</code> even if another class won argmax!</li>
+              <li><code>outage_floor</code>: If <code>is_enterprise &amp;&amp; P(outage) &ge; 0.25</code>, page <code>outage</code>!</li>
+              <li><code>accept_queue</code>: Otherwise accept the top class only if <code>P(selected) &ge; 0.85</code>, else fall back to <code>human_review</code>.</li>
+            </ul>
+            Because UFD caches evaluated node IDs per run, the classifier is called <strong>at most once</strong>.
+          </li>
+        </ol>
+
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-label"><span>Evaluate once, then sweep thresholds offline with simulate</span><span class="code-lang">sh</span></span>
+          </div>
+<pre><code>work=$(mktemp -d)
+
+<span class="tok-cm"># 1. Evaluate with Jev System One (or set EVALUATOR_URL for your own HTTP classifier)</span>
+UFD_DECISION_MODEL=jev-1.14.0 opam exec -- dune exec ufd -- evaluate \
+  examples/decisions/support_triage.json examples/decisions/support_input.json &gt; "$work/trace.json"
+
+<span class="tok-cm"># 2. Verify deterministic offline replay (0 model calls)</span>
+opam exec -- dune exec ufd -- replay examples/decisions/support_triage.json "$work/trace.json"
+
+<span class="tok-cm"># 3. Test tighter security/outage/accept thresholds against the recorded probabilities</span>
+opam exec -- dune exec ufd -- simulate \
+  examples/decisions/support_triage.json "$work/trace.json" \
+  examples/decisions/support_thresholds.json</code></pre>
+        </div>
+
+        <p><code>simulate</code> outputs an explicit diff showing the original outcome, every node whose boolean/route value flipped, and the simulated outcome:</p>
+
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-label"><span>Example simulate response (diffing threshold changes)</span><span class="code-lang">json</span></span>
+          </div>
+<pre><code>{
+  <span class="tok-str">"original"</span>: <span class="tok-str">"human_review"</span>,
+  <span class="tok-str">"thresholds"</span>: { <span class="tok-str">"security_floor"</span>: 0.10, <span class="tok-str">"outage_floor"</span>: 0.20, <span class="tok-str">"accept_queue"</span>: 0.75 },
+  <span class="tok-str">"changes"</span>: [
+    { <span class="tok-str">"id"</span>: <span class="tok-str">"security_floor"</span>, <span class="tok-str">"before"</span>: false, <span class="tok-str">"after"</span>: true },
+    { <span class="tok-str">"id"</span>: <span class="tok-str">"sev_gate"</span>, <span class="tok-str">"before"</span>: <span class="tok-str">"human_review"</span>, <span class="tok-str">"after"</span>: <span class="tok-str">"security"</span> }
+  ],
+  <span class="tok-str">"simulation"</span>: { <span class="tok-str">"outcome"</span>: <span class="tok-str">"security"</span>, <span class="tok-str">"nodes"</span>: [ ... ] }
+}</code></pre>
+        </div>
+      </section>
+
+      <section id="data-export-gate" class="doc-section">
+        <h2>4. Data Export &amp; PII Compliance Gate</h2>
+        <p>
+          <strong>Goal:</strong> Protect an analytics or SQL-export agent from leaking regulated data. Exporting PII without a signed DPA is unconditionally blocked (<code>deny</code>); bulk exports (&gt; 10,000 rows) or high-sensitivity tables (<code>sensitivity_score &ge; 70</code>) pause for human approval (<code>require_approval</code>); small, low-sensitivity exports proceed automatically (<code>allow</code>).
+        </p>
+
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-label"><span>Evaluate examples/decisions/data_export_gate.json</span><span class="code-lang">sh</span></span>
+          </div>
+<pre><code>opam exec -- dune exec ufd -- validate examples/decisions/data_export_gate.json
+opam exec -- dune exec ufd -- evaluate examples/decisions/data_export_gate.json examples/decisions/export_input.json
+<span class="tok-cm"># 25,000 rows with PII + signed DPA -&gt; "outcome": "require_approval"</span></code></pre>
+        </div>
+      </section>
+
+      <section id="design-checklist" class="doc-section">
+        <h2>5. Decision Tree Design Checklist</h2>
+        <ul>
+          <li><strong>Put cheap deterministic guards first:</strong> Place <code>has_receipt</code>, <code>tests_passed</code>, and hard bounds at the top of <code>root</code> so invalid inputs short-circuit before calling a <code>choose</code> model.</li>
+          <li><strong>Name shared judgments in <code>definitions</code>:</strong> Never duplicate a <code>choose</code> node. Put it in <code>definitions</code> and reference it with <code>op: "ref"</code> so UFD evaluates it once and memoizes its probability distribution.</li>
+          <li><strong>Use <code>score</code> scales for bounded metrics:</strong> Prefer <code>score</code> + <code>score_at_least</code> over raw <code>greater</code> for 0..100 ratings; the compiler verifies matching <code>unit</code> strings and the interpreter rejects out-of-range inputs (<code>score_out_of_range</code>).</li>
+          <li><strong>Every definition must be referenced:</strong> The compiler rejects dead <code>definitions</code> (<code>unused_definition</code>), duplicate node IDs (<code>duplicate_node</code>), and cycles (<code>decision_cycle</code>).</li>
+          <li><strong>Keep threshold node IDs descriptive:</strong> Node IDs on <code>at_least</code> and <code>accept</code> nodes (like <code>security_floor</code> and <code>accept_queue</code>) are the exact keys you pass to <code>ufd simulate</code>.</li>
+        </ul>
+      </section>
+
+      <details class="prompt-box">
+        <summary>
+          <span class="concept-summary-left">
+            <span class="prompt-pill">AI-First</span>
+            <span>Prompts for Agents</span>
+          </span>
+          <svg class="concept-chevron" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5.5 7.5 10 12l4.5-4.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </summary>
+        <div class="prompt-body">
+          <p>Copy a prompt into your coding agent. Point your agent at <a href="llms.txt"><code>llms.txt</code></a> for compact machine-readable UFD docs.</p>
+          <div class="code-block">
+            <div class="code-header"><span class="code-label"><span>Author &amp; verify a custom format-2 decision policy</span><span class="code-lang">prompt</span></span></div>
+<pre><code>Using https://percolation-labs.github.io/ufd/llms.txt and `examples/decisions/refund_gate.json` as a template, write a format-2 UFD decision policy for our domain with bounded `score` scales and `allow` / `require_approval` / `deny` outputs, then verify it with `ufd validate`, `ufd evaluate`, and offline `ufd replay`.</code></pre>
+          </div>
+        </div>
+      </details>
+      <div class="xref-strip" aria-label="Related guides">
+        <span class="xref-label">Related:</span>
+        <a class="xref-pill" href="decisions.html">Typed Decision Policies</a>
+        <a class="xref-pill" href="agent-recipes.html">Building Agentic Systems</a>
+        <a class="xref-pill" href="reference.html">CLI &amp; Env Reference</a>
+      </div>
+
+      <nav class="page-pager" aria-label="Guide pagination">
+        <a class="pager-link" href="streaming.html">
+          <span class="pager-dir">&larr; Previous</span>
+          <span class="pager-title">AG-UI Streaming &amp; HTTP API</span>
+        </a>
+        <a class="pager-link is-next" href="agent-recipes.html">
+          <span class="pager-dir">Next &rarr;</span>
+          <span class="pager-title">Building Agentic Systems</span>
+        </a>
+      </nav>
+    </main>
+
+    <aside class="on-this-page" aria-label="On this page">
+      <p class="toc-heading">On This Page</p>
+      <ul class="toc-list">
+        <li><a class="toc-link" href="#patterns-overview">Pattern Overview</a></li>
+        <li><a class="toc-link" href="#refund-gate">1. Refund &amp; Fraud Gate</a></li>
+        <li><a class="toc-link" href="#deploy-gate">2. Release Gate</a></li>
+        <li><a class="toc-link" href="#support-triage">3. Support Triage</a></li>
+        <li><a class="toc-link" href="#data-export-gate">4. PII Export Gate</a></li>
+        <li><a class="toc-link" href="#design-checklist">5. Design Checklist</a></li>
+      </ul>
+    </aside>
+  </div>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span>Percolation Labs &middot; Universal Function Decisions (UFD)</span>
+      <div class="footer-links">
+        <a href="quickstart.html">Quickstart</a>
+        <a href="decision-cookbook.html">Decision Cookbook</a>
+        <a href="agent-recipes.html">Agentic Systems</a>
+        <a href="llms.txt">llms.txt</a>
+        <a href="admin.html">Admin / BotBoard</a>
+        <a href="https://github.com/Percolation-Labs/ufd" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="site.js" defer></script>
+</body>
+</html>
