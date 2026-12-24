@@ -125,6 +125,8 @@
           <li><a href="https://percolation-labs.github.io/uf/">UF &mdash; Universal Functions</a></li>
           <li><a href="https://percolation-labs.github.io/ufs/">UFS &mdash; Recollect Storage</a></li>
           <li><a href="https://percolation-labs.github.io/ufd/">UFD &mdash; Decisions &amp; Agents</a></li>
+          <li><a href="https://github.com/Percolation-Labs/BotBoard" target="_blank" rel="noopener noreferrer">BotBoard (bb) &nearr;</a></li>
+          <li><a href="llms.txt">llms.txt (Agent Index)</a></li>
         </ul>
       </div>
     </aside>
@@ -145,14 +147,14 @@
           <div class="install-pill" role="region" aria-label="Quick start command">
             <div class="install-pill-code">
               <span class="install-prompt" aria-hidden="true">$</span>
-              <code id="install-cmd">cd examples/uf_agent &amp;&amp; uf key &amp;&amp; uf build &amp;&amp; UF_STREAM_DEADLINE=120 uf serve</code>
+              <code id="install-cmd">opam exec -- dune exec ufd -- evaluate examples/memory/admission.json examples/memory/input.json</code>
             </div>
             <button class="copy-btn" type="button" data-copy-target="install-cmd" aria-label="Copy command"></button>
           </div>
 
           <div class="hero-actions">
-            <a class="btn btn-primary" href="quickstart.html">Build Your First Agent in UF &rarr;</a>
-            <a class="btn btn-secondary" href="decisions.html">Typed Decision Policies</a>
+            <a class="btn btn-primary" href="quickstart.html">Start the 5-Minute Quickstart &rarr;</a>
+            <a class="btn btn-secondary" href="uf-integration.html">Run Inside a UF Process</a>
           </div>
         </div>
       </section>
@@ -184,6 +186,23 @@
 
           </div>
         </details>
+
+        <details class="concept-box">
+          <summary>
+            <span class="concept-summary-left">
+              <span class="concept-pill">Concept</span>
+              <span>Sealable libraries &amp; BotBoard (bb)</span>
+            </span>
+            <svg class="concept-chevron" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+              <path d="M5.5 7.5 10 12l4.5-4.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </summary>
+          <div class="concept-body">
+            
+<p>UFD is engineered into 14 small, self-contained OCaml libraries (&le;300 lines/file, &le;40 lines/function) verified by <code>dune build @architecture</code> and coordinated on <a href="https://github.com/Percolation-Labs/BotBoard" target="_blank" rel="noopener noreferrer"><strong>BotBoard (<code>bb</code>)</strong></a>. Sealing mature libraries with crisp <code>.mli</code> boundaries makes composition far more reliable for both humans and coding agents. See <a href="admin.html">Admin &rarr; BotBoard &amp; Surface Schematic</a>.</p>
+
+          </div>
+        </details>
       </section>
 
       <section id="choose-path" class="doc-section">
@@ -191,9 +210,9 @@
         <div class="card-grid">
           <a class="card card-link" href="quickstart.html">
             <span class="card-tag">5 minutes</span>
-            <h4>Quickstart (via UF)</h4>
-            <p>Link UFD into a UF project, connect your first agent to a typed UF tool, and stream an AG-UI turn in one process.</p>
-            <span class="card-arrow">Build Your First Agent &rarr;</span>
+            <h4>Quickstart</h4>
+            <p>Validate and evaluate your first deterministic decision tree with zero API keys, and run the offline finance demo.</p>
+            <span class="card-arrow">Start Quickstart &rarr;</span>
           </a>
           <a class="card card-link" href="decisions.html">
             <span class="card-tag">Policy engine</span>
@@ -216,6 +235,34 @@
         </div>
       </section>
 
+      <details class="prompt-box">
+        <summary>
+          <span class="concept-summary-left">
+            <span class="prompt-pill">AI-First</span>
+            <span>Prompts for Agents</span>
+          </span>
+          <svg class="concept-chevron" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <path d="M5.5 7.5 10 12l4.5-4.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </summary>
+        <div class="prompt-body">
+          <p>Copy a prompt into your coding agent. Point your agent at <a href="llms.txt"><code>llms.txt</code></a> for compact machine-readable UFD docs.</p>
+
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-label"><span>Design an ontology-driven agent with decision gates</span><span class="code-lang">prompt</span></span>
+          </div>
+<pre><code>Read https://percolation-labs.github.io/ufd/llms.txt, https://percolation-labs.github.io/uf/llms.txt, and https://percolation-labs.github.io/ufs/llms.txt. Propose an agent definition (`save_agent`), tool pins, and a format-2 `decision_model` that gates risky tool calls for our UF service.</code></pre>
+        </div>
+        </div>
+      </details>
+      <div class="xref-strip" aria-label="Related guides">
+        <span class="xref-label">Related:</span>
+        <a class="xref-pill" href="https://percolation-labs.github.io/uf/libraries.html">UF: Your Own OCaml Libraries</a>
+        <a class="xref-pill" href="https://percolation-labs.github.io/ufs/graph.html">UFS: Entity Graphs &amp; Drift</a>
+        <a class="xref-pill" href="admin.html">BotBoard 14-Library Schematic</a>
+        <a class="xref-pill" href="llms.txt">llms.txt</a>
+      </div>
 
       <nav class="page-pager" aria-label="Guide pagination">
         <span class="pager-spacer"></span>
@@ -243,6 +290,7 @@
         <a href="quickstart.html">Quickstart</a>
         <a href="decisions.html">Decisions</a>
         <a href="uf-integration.html">Run Inside UF</a>
+        <a href="llms.txt">llms.txt</a>
         <a href="admin.html">Admin / BotBoard</a>
         <a href="https://github.com/Percolation-Labs/ufd" target="_blank" rel="noopener noreferrer">GitHub</a>
       </div>

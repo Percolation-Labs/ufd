@@ -1,0 +1,28 @@
+# Universal Function Decisions (UFD)
+
+> UFD is a modular OCaml library and runtime for deterministic typed decision policies, ontology-driven LLM agents, human-in-the-loop approvals, and AG-UI SSE streaming. Agents, skills, tool contracts, decision models, and conversations live as bitemporal data in UFS (Recollect), and UFD can be linked directly inside a single-process UF binary (`"libraries": ["ufd", "ufd.chat", "ufd.providers"]`) or run standalone.
+
+## Critical Invariants for Coding Agents
+
+- **Single-process UF embedding (recommended):** Add `"recollect": "local"` and `"libraries": ["ufd", "ufd.chat", "ufd.providers"]` to `uf.json` (after `opam exec -- dune install` in `ufd`), and expose `Chat.stream_ag_ui` via `[@@execution Stream]`.
+- **Registering an agent before calling `stream_agent`:** On a fresh checkout of `examples/uf_agent`, call `POST /save_agent` first with required fields: `name`, `model`, `instructions`, `tools`, `approval_tools`, `enabled` (`true`), `max_steps` (`1..8`). Otherwise `stream_agent` returns `RUN_ERROR: not_found`.
+- **Fail-closed ontology drift:** `Ontology.resolve` walks `GET /v1/graph?type=agent&direction=out&depth=3&include_payload=true`; if a pinned skill, tool, or decision_model changed or was retracted, UFD fails closed with `ontology_drift`.
+- **Zero-cost replay & simulation:** `ufd evaluate` records a trace; `ufd replay` and `ufd simulate` re-check traces and sweep probability thresholds offline with zero model calls (returning `unobserved_leaf` if a new threshold hits an unrecorded branch).
+- **Strict architecture checks in UFD repo:** `opam exec -- dune build @all @fmt @architecture @runtest` enforces `<= 300` lines/file, `<= 40` lines/function, and exact `surfaces.json` <-> `dune` parity across UFD's 14 bounded libraries.
+
+## Documentation Pages
+
+- [Introduction](https://percolation-labs.github.io/ufd/): Data-centric ontology mental model, typed decisions, approvals, and AG-UI streaming.
+- [Quickstart (5 min)](https://percolation-labs.github.io/ufd/quickstart.html): Build UFD, run deterministic `examples/memory/admission.json` with zero API keys, and run `dune exec ufd -- demo`.
+- [Typed Decision Policies](https://percolation-labs.github.io/ufd/decisions.html): Format-2 decision ASTs, guards before `choose`, Jev System One / custom HTTP / fixture evaluators, and offline `replay` & `simulate`.
+- [Agents, Tools & Approvals](https://percolation-labs.github.io/ufd/agents.html): Storing `agent`, `skill`, `tool`, and `decision_model` entities in UFS, `ontology_drift` protection, `Approval.gate` (`Allow`/`Approve`/`Deny`), and CAS conversation threads.
+- [Running Inside UF](https://percolation-labs.github.io/ufd/uf-integration.html): Single-process UF + UFD + embedded UFS setup (`examples/uf_agent`), `POST /save_agent`, and native SSE `POST /stream_agent`.
+- [AG-UI Streaming & HTTP API](https://percolation-labs.github.io/ufd/streaming.html): Standalone `ufd serve` against remote UF MCP, AG-UI event stream types, and `/decision-models` + `/decisions/:name/*` routes.
+- [CLI, Libraries & Env Reference](https://percolation-labs.github.io/ufd/reference.html): `ufd` CLI commands, reusable OCaml Dune libraries (`ufd`, `ufd.decision`, `ufd.chat`, `ufd.providers`, `ufd.uf`, `ufd.journal`), and environment variables.
+- [BotBoard & Surface Schematic (Admin)](https://percolation-labs.github.io/ufd/admin.html): Interactive 14-library 5-layer DAG verified by `@architecture`, plus BotBoard workflow.
+
+## Companion Percolation Labs Docs & BotBoard
+
+- [UF llms.txt](https://percolation-labs.github.io/uf/llms.txt): Universal Functions compiler & runtime (CLI, HTTP, SSE, MCP, gRPC, Webhooks, Workflows, Helm chart).
+- [UFS (Recollect) llms.txt](https://percolation-labs.github.io/ufs/llms.txt): Bitemporal storage engine, entity graphs, Raft clusters, PostgreSQL/KuzuDB projections, and UFS Helm chart.
+- [BotBoard (bb)](https://github.com/Percolation-Labs/BotBoard): Git-backed surface engineering board used to coordinate designs, ownership, and verified contracts across people and agents.
