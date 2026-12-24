@@ -344,8 +344,23 @@ opam exec -- dune exec ufd -- evaluate examples/decisions/data_export_gate.json 
         <div class="prompt-body">
           <p>Copy a prompt into your coding agent. Point your agent at <a href="llms.txt"><code>llms.txt</code></a> for compact machine-readable UFD docs.</p>
           <div class="code-block">
-            <div class="code-header"><span class="code-label"><span>Author &amp; verify a custom format-2 decision policy</span><span class="code-lang">prompt</span></span></div>
-<pre><code>Using https://percolation-labs.github.io/ufd/llms.txt and `examples/decisions/refund_gate.json` as a template, write a format-2 UFD decision policy for our domain with bounded `score` scales and `allow` / `require_approval` / `deny` outputs, then verify it with `ufd validate`, `ufd evaluate`, and offline `ufd replay`.</code></pre>
+            <div class="code-header"><span class="code-label"><span>Author &amp; verify a custom format-2 tool-gating policy</span><span class="code-lang">prompt</span></span></div>
+<pre><code>Using https://percolation-labs.github.io/ufd/llms.txt and `examples/decisions/refund_gate.json` as a template, write a format-2 UFD decision policy for our domain with named `definitions`, bounded `score` scales, and `allow` / `require_approval` / `deny` outputs, then verify all three branches with `ufd validate`, `ufd evaluate`, and offline `ufd replay`.</code></pre>
+          </div>
+
+          <div class="code-block">
+            <div class="code-header"><span class="code-label"><span>Build a multi-class routing policy &amp; sweep thresholds offline</span><span class="code-lang">prompt</span></span></div>
+<pre><code>Using https://percolation-labs.github.io/ufd/llms.txt and `examples/decisions/support_triage.json`, write a format-2 routing policy with a deterministic fast-path guard before ONE shared `choose` judgment referenced via `ref`. Evaluate it once to save `trace.json`, verify `ufd replay`, and run `ufd simulate` across tighter probability thresholds — flagging any `unobserved_leaf` branches.</code></pre>
+          </div>
+
+          <div class="code-block">
+            <div class="code-header"><span class="code-label"><span>Migrate legacy if/else rules to UFD with an OCaml boundary test suite</span><span class="code-lang">prompt</span></span></div>
+<pre><code>Read https://percolation-labs.github.io/ufd/llms.txt and `test/decision_examples.ml`. Convert our existing business rules in [FILE] into a format-2 UFD decision JSON file, add a Dune test checking every boundary condition and model-free `Decision.replay_trace`, and verify `opam exec -- dune runtest`.</code></pre>
+          </div>
+
+          <div class="code-block">
+            <div class="code-header"><span class="code-label"><span>Audit a recorded decision trace for skipped branches &amp; sensitivity</span><span class="code-lang">prompt</span></span></div>
+<pre><code>Inspect this UFD `trace.json` alongside its format-2 policy JSON. Summarize which deterministic guards short-circuited, which nodes were marked `"skipped": true`, how many microseconds each evaluated node took, and propose a `thresholds.json` file to test with `ufd simulate`.</code></pre>
           </div>
         </div>
       </details>

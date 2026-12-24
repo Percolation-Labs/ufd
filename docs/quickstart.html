@@ -287,6 +287,20 @@ opam exec -- dune exec ufd -- evaluate examples/memory/admission.json examples/m
           </div>
 <pre><code>Using https://percolation-labs.github.io/ufd/llms.txt and https://percolation-labs.github.io/uf/llms.txt, install ufd into the opam switch, start `examples/uf_agent` via `uf key &amp;&amp; uf build &amp;&amp; UF_STREAM_DEADLINE=120 uf serve`, register `ops_coordinator` with `POST /save_agent`, and verify an AG-UI SSE turn via `POST /stream_agent`.</code></pre>
         </div>
+
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-label"><span>Add a new typed UF tool and connect it to your agent</span><span class="code-lang">prompt</span></span>
+          </div>
+<pre><code>In `examples/uf_agent/functions.ml`, add a new Recollect-backed `let%universal` tool `archive_room` with `[@@scope "rooms:admin"]`, wire its JSON schema and dispatch branch into `Ufd_bridge.tool_defs` and `Ufd_bridge.dispatch`, add it to `approval_tools` on `ops_coordinator`, rebuild with `uf build`, and verify it appears in both `/docs` and the agent's tool catalog.</code></pre>
+        </div>
+
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-label"><span>Run the same agent with a live OpenAI key and verify tool calls</span><span class="code-lang">prompt</span></span>
+          </div>
+<pre><code>Start `examples/uf_agent` with `OPENAI_API_KEY` set and `UF_STREAM_DEADLINE=120 uf serve`, mint a scoped UF token via `uf token`, send a prompt asking `ops_coordinator` to post a message to room `launch` and save a note, and confirm `post_message` executes automatically while `save_note` pauses on an AG-UI approval interrupt.</code></pre>
+        </div>
         </div>
       </details>
       <div class="xref-strip" aria-label="Related guides">

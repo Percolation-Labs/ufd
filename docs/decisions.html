@@ -247,6 +247,20 @@ dune exec ufd -- simulate "$policy" "$work/trace.json" "$work/thresholds.json" <
           </div>
 <pre><code>Read https://percolation-labs.github.io/ufd/llms.txt. Write a format-2 JSON decision policy with deterministic guard checks before a `choose` node, validate it with `dune exec ufd -- validate`, run `evaluate` -&gt; `replay` -&gt; `simulate` with tightened probability thresholds, and report any changed outcomes.</code></pre>
         </div>
+
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-label"><span>Wire a custom HTTP classifier as EVALUATOR_URL</span><span class="code-lang">prompt</span></span>
+          </div>
+<pre><code>Using https://percolation-labs.github.io/ufd/llms.txt, build a small HTTP classifier endpoint returning `{"selected","evaluator_version","probabilities"}` (with probabilities summing strictly to 1.0 over the requested labels), point `EVALUATOR_URL` at it, and evaluate `examples/decisions/support_triage.json` + replay the recorded trace offline.</code></pre>
+        </div>
+
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-label"><span>Prove deterministic guards short-circuit with zero model calls</span><span class="code-lang">prompt</span></span>
+          </div>
+<pre><code>Using `test/memory_policy.ml` and `test/decision_examples.ml` as references, write a Dune test for our decision policy that passes a failing `no_model` provider and asserts every fast-path/rejection input completes without invoking any classifier.</code></pre>
+        </div>
         </div>
       </details>
       <div class="xref-strip" aria-label="Related guides">

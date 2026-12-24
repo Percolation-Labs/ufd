@@ -258,6 +258,20 @@ curl -sS -N -X POST http://127.0.0.1:8787/stream_agent \
           </div>
 <pre><code>Read https://percolation-labs.github.io/ufd/llms.txt and https://percolation-labs.github.io/uf/llms.txt. Link `ufd`, `ufd.chat`, and `ufd.providers` in `uf.json` with `&quot;recollect&quot;: &quot;local&quot;`, add `save_agent` and `[@@execution Stream]` `stream_agent` in `functions.ml`, register an agent via `POST /save_agent`, and verify `POST /stream_agent` with `Accept: text/event-stream`.</code></pre>
         </div>
+
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-label"><span>Wire a local synthetic model for zero-API-key CI tests</span><span class="code-lang">prompt</span></span>
+          </div>
+<pre><code>Using `examples/refund_ops/functions.ml` as a guide, add a deterministic synthetic fallback model to our UF + UFD project when `OPENAI_API_KEY` is unset (remembering that tool results arrive in `input` with `"type": "function_call_output"`), and write a CI smoke test exercising `uf build &amp;&amp; uf serve` end-to-end.</code></pre>
+        </div>
+
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-label"><span>Point our UF + UFD binary at a remote UFS Raft cluster</span><span class="code-lang">prompt</span></span>
+          </div>
+<pre><code>Read https://percolation-labs.github.io/uf/llms.txt and https://percolation-labs.github.io/ufs/llms.txt. Switch `uf.json` from `"recollect": "local"` to a remote UFS cluster URL + namespace (`UF_RECOLLECT_URL` / `UF_RECOLLECT_TOKEN`) so multiple UF + UFD replicas share the same agent ontology and conversation threads.</code></pre>
+        </div>
         </div>
       </details>
       <div class="xref-strip" aria-label="Related guides">

@@ -197,7 +197,21 @@ opam exec -- dune exec ufd -- serve</code></pre>
           <div class="code-header">
             <span class="code-label"><span>Build a browser/CLI client for UFD AG-UI SSE streams</span><span class="code-lang">prompt</span></span>
           </div>
-<pre><code>Read https://percolation-labs.github.io/ufd/llms.txt. Write a minimal client that posts to `/stream_agent` with `Accept: text/event-stream`, parses `RUN_STARTED`, `TEXT_MESSAGE_CONTENT`, `TOOL_CALL_START`, approval interrupts, and `RUN_FINISHED`, and resumes approved turns.</code></pre>
+<pre><code>Read https://percolation-labs.github.io/ufd/llms.txt. Write a minimal TypeScript client that posts to `/stream_agent` with `Accept: text/event-stream`, parses `RUN_STARTED`, `TEXT_MESSAGE_CONTENT`, `TOOL_CALL_START`, `TOOL_CALL_RESULT`, approval interrupts, and `RUN_FINISHED`, and resumes approved turns.</code></pre>
+        </div>
+
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-label"><span>Run standalone ufd serve against a remote UF MCP service</span><span class="code-lang">prompt</span></span>
+          </div>
+<pre><code>Using https://percolation-labs.github.io/ufd/llms.txt, start `ufd serve` pointed at a remote `UF_URL` (`http://.../mcp`) with a least-privilege `UF_TOKEN`, verify fail-closed startup when credentials are invalid, and test `/agents`, `/decision-models`, and `/ag-ui/:agent`.</code></pre>
+        </div>
+
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-label"><span>Verify idempotent replay of a completed AG-UI run</span><span class="code-lang">prompt</span></span>
+          </div>
+<pre><code>Send the same `runId` and payload twice to `/stream_agent` (or `/ag-ui/:agent`) and assert that the second call replays the committed SSE transcript without re-executing the underlying UF tool or adding duplicate revisions in UFS.</code></pre>
         </div>
         </div>
       </details>

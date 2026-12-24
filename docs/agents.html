@@ -210,6 +210,20 @@
           </div>
 <pre><code>Read https://percolation-labs.github.io/ufd/llms.txt and https://percolation-labs.github.io/ufs/llms.txt. Register a skill, a `decision_model`, and an agent with `approval_tools`, verify the UFS graph pins via `/v1/graph`, and test that modifying a tool contract triggers fail-closed `ontology_drift`.</code></pre>
         </div>
+
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-label"><span>Compose multiple skills and audit effective instructions</span><span class="code-lang">prompt</span></span>
+          </div>
+<pre><code>Using `examples/incident_commander/` and https://percolation-labs.github.io/ufd/llms.txt, split a monolithic agent prompt into 2-3 focused skills (`save_skill`), attach them to a coordinator agent (`save_agent`), and inspect `resolve_agent` to confirm merged `effective_instructions`, `effective_tools`, and exact pinned revisions.</code></pre>
+        </div>
+
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-label"><span>Test multi-turn recall and thread archiving with CAS</span><span class="code-lang">prompt</span></span>
+          </div>
+<pre><code>Using https://percolation-labs.github.io/ufd/llms.txt, run two turns on the same `threadId` verifying recall of prior messages, paginate `/threads/:id/messages?limit=2`, and archive the thread via `PATCH /threads/:id` using its current `version` (confirming a stale version returns conflict).</code></pre>
+        </div>
         </div>
       </details>
       <div class="xref-strip" aria-label="Related guides">
