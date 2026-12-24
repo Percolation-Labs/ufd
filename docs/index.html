@@ -145,14 +145,14 @@
           <div class="install-pill" role="region" aria-label="Quick start command">
             <div class="install-pill-code">
               <span class="install-prompt" aria-hidden="true">$</span>
-              <code id="install-cmd">opam exec -- dune exec ufd -- evaluate examples/memory/admission.json examples/memory/input.json</code>
+              <code id="install-cmd">cd examples/uf_agent &amp;&amp; uf key &amp;&amp; uf build &amp;&amp; UF_STREAM_DEADLINE=120 uf serve</code>
             </div>
             <button class="copy-btn" type="button" data-copy-target="install-cmd" aria-label="Copy command"></button>
           </div>
 
           <div class="hero-actions">
-            <a class="btn btn-primary" href="quickstart.html">Start the 5-Minute Quickstart &rarr;</a>
-            <a class="btn btn-secondary" href="uf-integration.html">Run Inside a UF Process</a>
+            <a class="btn btn-primary" href="quickstart.html">Build Your First Agent in UF &rarr;</a>
+            <a class="btn btn-secondary" href="decisions.html">Typed Decision Policies</a>
           </div>
         </div>
       </section>
@@ -191,9 +191,9 @@
         <div class="card-grid">
           <a class="card card-link" href="quickstart.html">
             <span class="card-tag">5 minutes</span>
-            <h4>Quickstart</h4>
-            <p>Validate and evaluate your first deterministic decision tree with zero API keys, and run the offline finance demo.</p>
-            <span class="card-arrow">Start Quickstart &rarr;</span>
+            <h4>Quickstart (via UF)</h4>
+            <p>Link UFD into a UF project, connect your first agent to a typed UF tool, and stream an AG-UI turn in one process.</p>
+            <span class="card-arrow">Build Your First Agent &rarr;</span>
           </a>
           <a class="card card-link" href="decisions.html">
             <span class="card-tag">Policy engine</span>
