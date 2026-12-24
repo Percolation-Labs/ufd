@@ -184,7 +184,7 @@ opam exec -- dune install</code></pre>
         </div>
           </li>
           <li class="step-item">
-            <p class="step-title">Build, serve, and stream live AG-UI SSE events</p>
+            <p class="step-title">Build, serve, register an agent, and stream live AG-UI SSE events</p>
 
         <div class="code-block">
           <div class="code-header">
@@ -195,6 +195,14 @@ uf key &amp;&amp; uf build
 UF_STREAM_DEADLINE=120 uf serve &amp;
 
 TOKEN=$(uf token alice --scopes 'agents:admin agents:run rooms:read rooms:write')
+
+<span class="tok-cm"># 1. Register the ops_coordinator agent in embedded UFS:</span>
+curl -sS -X POST http://127.0.0.1:8787/save_agent \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"name":"ops_coordinator","model":"gpt-4.1-mini","instructions":"Help coordinate room messages and notes.","tools":["post_message","save_note","get_note"],"approval_tools":["save_note"],"enabled":true,"max_steps":4}'
+
+<span class="tok-cm"># 2. Stream a live AG-UI agent turn over native SSE:</span>
 curl -sS -N -X POST http://127.0.0.1:8787/stream_agent \
   -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" \

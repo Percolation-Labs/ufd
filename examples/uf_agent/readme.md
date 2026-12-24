@@ -14,9 +14,13 @@ This example runs **domain functions, UFD ontology/decisions, AG-UI SSE streamin
    uf build
    UF_STREAM_DEADLINE=120 uf serve
    ```
-3. Stream an AG-UI agent turn over native SSE (`Accept: text/event-stream`):
+3. Register an agent and stream an AG-UI turn over native SSE (`Accept: text/event-stream`):
    ```sh
    TOKEN=$(uf token alice --scopes 'agents:admin agents:run rooms:read rooms:write')
+   curl -sS -X POST http://127.0.0.1:8787/save_agent \
+     -H "Authorization: Bearer $TOKEN" \
+     -H "Content-Type: application/json" \
+     -d '{"name":"ops_coordinator","model":"gpt-4.1-mini","instructions":"Help coordinate room messages and notes.","tools":["post_message","save_note","get_note"],"approval_tools":["save_note"],"enabled":true,"max_steps":4}'
    curl -sS -N -X POST http://127.0.0.1:8787/stream_agent \
      -H "Authorization: Bearer $TOKEN" \
      -H "Content-Type: application/json" \
